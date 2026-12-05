@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import score as sc  # make_ir only
 
 SR = 48000
-N = int(150.0 * SR)
+N = int(185.0 * SR)          # working length; trimmed to END at the end
 t = np.arange(N) / SR
 
 
@@ -155,25 +155,24 @@ nb = lambda tt: float(bt[np.argmin(np.abs(bt - tt))])
 i0 = int(np.argmin(np.abs(bt - 4.5)))
 S0 = float(bt[i0 + 16])
 P1_END, B_IN, HIT = nb(71.13), nb(119.39), nb(146.60)
-CUT_A, CUT_B = nb(153.83), nb(165.79)
 CHORD, END_SONG = 207.96, 217.45
 T_START = 12.4
 v_p1 = T_START + (P1_END - S0)
 v_hit = v_p1 + (HIT - B_IN)
-v_cut = v_hit + (CUT_A - HIT)
-v_chord = v_cut + (CHORD - CUT_B)
+v_chord = v_hit + (CHORD - HIT)                # no cut in the final chorus: the song runs to its natural end
+END = v_chord + (END_SONG - CHORD) + 2.2       # last chord + hall tail
 XF, PRE = 0.10, 0.035
+JXF = 0.25                                     # softer join verse -> chorus end
 PREROLL = 0.9                                  # MR enters ~11.5 s and rises slowly under the live sound
 RISE = 5.5
 def edit(song):
     seg = lambda a, b: song[int(a * SR): int(b * SR)].copy()
     out = np.zeros((N, 2))
-    place(out, seg(S0 - PREROLL, P1_END - PRE + XF), T_START - PREROLL, fin=0.0, fout=XF)
+    place(out, seg(S0 - PREROLL, P1_END - PRE + JXF / 2), T_START - PREROLL, fin=0.0, fout=JXF)
     k = int(RISE * SR); i = int((T_START - PREROLL) * SR)
     out[i:i + k] *= (np.sin(np.linspace(0, np.pi / 2, k)) ** 2)[:, None]
-    place(out, seg(B_IN - PRE, HIT - PRE + XF), v_p1 - PRE, fin=XF, fout=XF)
-    place(out, seg(HIT - PRE, CUT_A - PRE + XF), v_hit - PRE, fin=XF, fout=XF)
-    place(out, seg(CUT_B - PRE, END_SONG), v_cut - PRE, fin=XF)
+    place(out, seg(B_IN - PRE - JXF / 2, HIT - PRE + XF), v_p1 - PRE - JXF / 2, fin=JXF, fout=XF)
+    place(out, seg(HIT - PRE, END_SONG), v_hit - PRE, fin=XF)
     return out
 
 
@@ -183,14 +182,18 @@ if HYB:
     mus = eds["mr"] * (1 - w) + eds["full"] * w
 else:
     mus = next(iter(eds.values()))
-fo0, fo1 = 146.8, 149.95
-mus *= np.where(t < fo0, 1.0, np.cos(np.clip((t - fo0) / (fo1 - fo0), 0, 1) * np.pi / 2))[:, None]
+# ending: the recording stops on the held chord, so ease it out over its last 4 s and let the hall carry the tail
+v_send = v_chord + (END_SONG - CHORD)
+fo0 = v_send - 4.0
+mus *= np.where(t < fo0, 1.0, np.cos(np.clip((t - fo0) / 4.0, 0, 1) * np.pi / 2))[:, None]
+i_t = int((v_chord + 2.0) * SR)
+mus[i_t:] += lp(convolve(mus[i_t:], ir_hall), 6000, 2) * 0.22
 
 # design->film time for the visual moments the mix reacts to (same warp as render.py)
 beat = float(np.median(np.diff(bt)))
 f = beat * 4 / 3.2
-WO = [0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 150.0]
-WN = [0.0, 12.4, 12.4 + 48.0 * f, v_hit, v_chord - 7.24, v_chord, 150.0]
+WO = [0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 147.0, 150.0]
+WN = [0.0, 12.4, 12.4 + 48.0 * f, v_hit, v_chord - 8.5, v_chord, v_chord + 2.7, END]
 film = lambda old: float(np.interp(old, WO, WN))
 vB0, vB1 = film(31.6), film(35.4)
 vC0, vC1 = film(41.2), film(45.0)
@@ -200,16 +203,16 @@ p = smooth_env((mus ** 2).mean(axis=1), 2.0)
 meas = 10 * np.log10(p + 1e-12)
 if choir is True:
     pts = [(0, -25), (T_START, -24), (40, -22.5), (v_p1, -21.5), (v_p1 + 4, -25.5), (v_hit - 8, -24.5),
-           (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
+           (v_hit, -18.0), (v_chord, -17.5), (END, -18.5)]
     amt, lim = 0.5, 5
 elif choir == "hybrid":
     pts = [(0, -25), (T_START, -24.5), (40, -23.0), (v_p1, -22.0), (v_p1 + 4, -26.0), (v_hit - 8, -25.0),
-           (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
+           (v_hit, -18.0), (v_chord, -17.5), (END, -18.5)]
     gain_amt = np.where(t < HYB[1], 0.9, 0.5)
     amt, lim = gain_amt, np.where(t < HYB[1], 11, 5)
 else:
     pts = [(0, -25), (T_START, -24.5), (40, -23.0), (v_p1, -22.0), (v_p1 + 4, -26.0), (v_hit - 8, -25.0),
-           (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
+           (v_hit, -18.0), (v_chord, -17.5), (END, -18.5)]
     amt, lim = 0.9, 11
 tgt = np.interp(t, *zip(*pts))
 g = np.where(meas > -60, np.clip((tgt - meas) * amt, -lim, lim), 0.0)
@@ -252,6 +255,7 @@ for (a, b), src_t in (((vB0, vB1), 40.0), ((vC0, vC1), 18.0)):
     place(mix, nat, a, fin=0.9, fout=0.9)
 
 # ------------------------------------------------------------------ master (stage)
+mix = mix[: int(END * SR)]
 mix = hp(mix, 30, 4)
 meter = pyln.Meter(SR)
 for _ in range(2):
@@ -262,3 +266,6 @@ sf.write(OUT, mix.astype(np.float32), SR, subtype="FLOAT")
 corr = np.corrcoef(mix[:, 0], mix[:, 1])[0, 1]
 print(f"{os.path.basename(OUT)}: {meter.integrated_loudness(mix):.1f} LUFS, peak {20*np.log10(np.abs(mix).max()):.2f} dBFS, "
       f"corr {corr:.2f}, hit {v_hit:.2f}, chord {v_chord:.2f}, vB {vB0:.1f}-{vB1:.1f}, vC {vC0:.1f}-{vC1:.1f}")
+json.dump({"beat": beat, "hit": v_hit, "chord": v_chord, "end": END, "outro_lead": 8.5},
+          open(os.path.join(ROOT, "music", "anchors.json"), "w"), indent=1)
+print(f"END {END:.2f} s")
