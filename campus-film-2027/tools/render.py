@@ -58,9 +58,13 @@ STYLES = {
     "num_m_a": ("NotoSerifKR_500Medium.ttf", 120, AMBER, 4),
     "year": ("NotoSerifKR_300Light.ttf", 250, WHITE, 24),
     "sans_s": ("Pretendard-Medium.ttf", 30, DIMW, 5),
-    "sans_open": ("Pretendard-SemiBold.ttf", 36, WHITE, 10),
+    "sans_open": ("Pretendard-SemiBold.ttf", 66, WHITE, 14),
+    "sans_open2": ("Pretendard-Medium.ttf", 40, DIMW, 6),
     "sans_s2": ("Pretendard-Medium.ttf", 26, GRAY, 2),
     "sans_xs": ("Pretendard-Regular.ttf", 23, GRAY, 1),
+    "credit": ("Pretendard-Medium.ttf", 25, (0.90, 0.91, 0.93), 1),
+    "credit_l": ("Pretendard-Bold.ttf", 23, AMBER, 5),
+    "src": ("Pretendard-Medium.ttf", 21, (0.80, 0.82, 0.85), 1),
     "sans_m": ("Pretendard-Medium.ttf", 36, DIMW, 1),
     "sans_mw": ("Pretendard-SemiBold.ttf", 34, WHITE, 1),
     "label": ("Pretendard-Bold.ttf", 25, AMBER, 7),
@@ -141,6 +145,8 @@ class TextBlock:
             sh = cv2.GaussianBlur(sh, (0, 0), k)
         if anchor == "center":
             x0 = int(round(cx - self.w / 2))
+        elif anchor == "right":  # cx is the x of the text's right edge
+            x0 = int(round(cx - (self.w - self.pad)))
         else:  # left: cx is the x of the text's left edge
             x0 = int(round(cx - self.pad))
         y0 = int(round(cy - self.h / 2 + dy))
@@ -318,10 +324,10 @@ def dawn(t, t0):
     hor = np.array([0.32, 0.50, 0.85])
     g = np.clip((yy - 0.15) / 0.85, 0, 1)[..., None]
     sky = top * (1 - g) + mid * g
-    sun_y = 1.15 - 0.30 * p
+    sun_y = 1.18 - 0.22 * p
     d = np.sqrt(((xx - 0.5) * 1.78) ** 2 + (yy - sun_y) ** 2)
     glow = np.exp(-(d / (0.42 + 0.1 * p)) ** 2)[..., None] * (0.25 + 0.75 * p)
-    core = np.exp(-(d / 0.12) ** 2)[..., None] * p * 0.6
+    core = np.exp(-(d / 0.12) ** 2)[..., None] * p * 0.42
     img = sky + hor * glow * 0.9 + np.array([0.75, 0.88, 1.0]) * core
     img = img * (0.35 + 0.65 * min(1.0, (t - t0) / 2.0))
     return cv2.resize(img.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
@@ -484,8 +490,9 @@ def g_timeline(frame, t):
     if not (t0 <= t <= t1):
         return
     fo = env(t, t0, t1, 0.5, 0.6)
-    head = ease_io((t - 131.2) / 3.7)
-    xh = TL_X0 + (TL_X1 - TL_X0) * head
+    head = ease_io((t - 131.2) / 3.0)
+    xh_lab = TL_X0 + (TL_X1 + 160 - TL_X0) * head   # label reveal front (overshoots the last month)
+    xh = min(xh_lab, TL_X1)
     # base line (dim) + progressed line (amber)
     draw_line(frame, (TL_X0, TL_Y), (TL_X1, TL_Y), GRAY, 0.35 * fo)
     if head > 0:
@@ -503,9 +510,9 @@ def g_timeline(frame, t):
             draw_dot(frame, (x, TL_Y), 3.2, WHITE if m not in (7, 8) else GRAY, fo)
     for (m, above, ml, ev) in TL_EVENTS:
         x = mx(m)
-        if x > xh + 2:
+        if x > xh_lab + 2:
             continue
-        ta = ease_out((xh - x) / 120.0 + 0.05) * fo
+        ta = ease_out((xh_lab - x) / 110.0 + 0.05) * fo
         lines = [[(ml, "tl_m")]] + ev
         tb = TextBlock(lines, "center", 1.45, 0.4)
         y = TL_Y - 34 - tb.h / 2 + tb.pad if above else TL_Y + 34 + tb.h / 2 - tb.pad
@@ -520,8 +527,8 @@ def build():
     # ---- A: cold open
     C.append(Clip(3.2, 8.3, "video", "vA", fin=0.9, fout=0.6, z=(1.02, 1.08), c0=(0.5, 0.5), speed=0.5))
     C.append(Clip(7.7, 12.25, "photo", "005", fin=0.6, fout=0.18, z=(1.0, 1.13), c0=(0.5, 0.56), c1=(0.5, 0.52)))
-    T.append(Txt(0.9, 3.0, [[("2026. 11. 24", "sans_open")], [("캠퍼스 · 지역교회 연합예배", "sans_s")]],
-                 y=H / 2, fin=0.9, fout=0.5, spacing=1.9, scrim=0))
+    T.append(Txt(0.7, 3.25, [[("2026. 11. 24", "sans_open")], [("캠퍼스 · 지역교회 연합예배", "sans_open2")]],
+                 y=H / 2, fin=1.0, fout=0.55, spacing=1.75, scrim=0))
     T.append(Txt(4.6, 7.6, [[("한국공학대학교  ·  경기과학기술대학교  ·  시흥 · 안산 지역교회", "sans_s")]],
                  y=872, fin=0.8, fout=0.6, rise=8))
     T.append(Txt(8.6, 12.15, [[("같은 캠퍼스, 모르는 사이.", "serif_l")]], y=H / 2, fin=1.2, fout=0.25, reveal="wipe"))
@@ -632,12 +639,15 @@ def build():
                                 [], [("호세아 6:3", "ref")]],
                  y=H / 2 - 20, fin=1.5, fout=0.8, spacing=1.35, reveal="wipe", scrim=0.35))
     T.append(Txt(144.3, 149.3, [[("2027, 이 캠퍼스에도", "serif_l")], [("새벽", "serif_l_a"), ("이 옵니다.", "serif_l")]],
-                 y=430, fin=1.4, fout=0.8, reveal="wipe", scrim=0.3))
+                 y=380, fin=1.4, fout=0.8, reveal="wipe", scrim=0.35))
     T.append(Txt(145.4, 149.3, [[("한국공학대학교 · 경기과학기술대학교 CCC   ×   생명샘교회 캠퍼스 사역팀", "sans_s")]],
-                 y=580, fin=1.0, fout=0.8, rise=8, scrim=0.3))
-    T.append(Txt(146.1, 149.3, [[("함께한 교회와 공동체", "sans_xs")],
-                                [("솔빛교회 · 빛소망교회 · 함께하는신일교회 · 양떼교회 · 군자대현교회 · 안산오륜교회 · 시흥소명학교 · 생명샘교회 · 한국대학생선교회(CCC)", "sans_xs")]],
-                 y=850, fin=1.0, fout=0.8, rise=6, spacing=1.6, scrim=0.3))
+                 y=515, fin=1.0, fout=0.8, rise=8, scrim=0.45))
+    T.append(Txt(146.1, 149.3, [[("함께한 교회와 공동체", "credit_l")],
+                                [("솔빛교회 · 빛소망교회 · 함께하는신일교회 · 양떼교회 · 군자대현교회", "credit")],
+                                [("안산오륜교회 · 시흥소명학교 · 생명샘교회 · 한국대학생선교회(CCC)", "credit")]],
+                 y=640, fin=1.0, fout=0.8, rise=6, spacing=1.55, scrim=0.6, shadow=0.85))
+    T.append(Txt(144.8, 149.3, [[("BGM  오소서 진리의 성령님 - 기쁜찬양교회", "src")]],
+                 x=W - 70, y=LB + 34, align="right", anchor="right", fin=1.0, fout=0.8, rise=0, blur=2, scrim=0, shadow=0.8))
     return C, T
 
 

@@ -114,26 +114,40 @@ def convolve(x, ir):
 
 
 # ------------------------------------------------------------------ source
+# SOURCE: 'full' (original, choir kept) | path to instrumental wav | 'hybrid:<inst.wav>:<t0>:<t1>'
+#         hybrid = instrumental until film time t0, linear crossfade to the original by t1 (inside the
+#         choir-free bridge, where both are nearly identical), original afterwards.
+ir_hall = sc.make_ir(2.8, 3.6, predelay=0.028, damp_hz=4500)
+HYB = None
 if SOURCE == "full":
-    src = load48(os.path.join(ROOT, "music", "ososo.mp3"))
+    srcs = {"full": load48(os.path.join(ROOT, "music", "ososo.mp3"))}
     choir = True
+elif SOURCE.startswith("hybrid:"):
+    _, ipath, h0, h1 = SOURCE.split(":")
+    HYB = (float(h0), float(h1))
+    srcs = {"mr": load48(ipath), "full": load48(os.path.join(ROOT, "music", "ososo.mp3"))}
+    choir = "hybrid"
 else:
-    src = load48(SOURCE)
+    srcs = {"mr": load48(SOURCE)}
     choir = False
 
-# ------------------------------------------------------------------ MR tone: warm, big, soft top
-x = hp(src, 32, 4)
-x = eq(x, [("peak", 68, 3.0, 0.9), ("lowshelf", 140, 6.0, 0.7), ("peak", 320, -1.5, 0.9), ("peak", 900, -2.5, 0.6),
-           ("peak", 2800, -1.0, 0.8), ("highshelf", 5500, -3.0, 0.7)])
-x = lp(x, 13500, 4)
-mid = (x[:, 0] + x[:, 1]) / 2
-side = hp((x[:, 0] - x[:, 1]) / 2, 120, 4) * 1.10        # mono lows for the PA, slight width above
-x = np.stack([mid + side, mid - side], axis=1)
-ir_hall = sc.make_ir(2.8, 3.6, predelay=0.028, damp_hz=4500)
-wet = convolve(x, ir_hall)
-wet = lp(hp(wet, 180, 2), 7000, 2)
-x = x * 0.9 + wet * 0.24
-song = glue(x, thr_db=-22, ratio=1.5)
+
+def tone(src):
+    """warm, big, soft top"""
+    x = hp(src, 32, 4)
+    x = eq(x, [("peak", 68, 3.0, 0.9), ("lowshelf", 140, 6.0, 0.7), ("peak", 320, -1.5, 0.9), ("peak", 900, -2.5, 0.6),
+               ("peak", 2800, -1.0, 0.8), ("highshelf", 5500, -3.0, 0.7)])
+    x = lp(x, 13500, 4)
+    mid = (x[:, 0] + x[:, 1]) / 2
+    side = hp((x[:, 0] - x[:, 1]) / 2, 120, 4) * 1.10        # mono lows for the PA, slight width above
+    x = np.stack([mid + side, mid - side], axis=1)
+    wet = convolve(x, ir_hall)
+    wet = lp(hp(wet, 180, 2), 7000, 2)
+    x = x * 0.9 + wet * 0.24
+    return glue(x, thr_db=-22, ratio=1.5)
+
+
+songs = {k: tone(v) for k, v in srcs.items()}
 
 # ------------------------------------------------------------------ edit (same joins as v2)
 bt = np.load(os.path.join(ROOT, "music", "beats.npy"))
@@ -149,13 +163,26 @@ v_hit = v_p1 + (HIT - B_IN)
 v_cut = v_hit + (CUT_A - HIT)
 v_chord = v_cut + (CHORD - CUT_B)
 XF, PRE = 0.10, 0.035
-PREROLL = 2.0                                  # MR starts under the end of the live sound
-seg = lambda a, b: song[int(a * SR): int(b * SR)].copy()
-mus = np.zeros((N, 2))
-place(mus, seg(S0 - PREROLL, P1_END - PRE + XF), T_START - PREROLL, fin=PREROLL + 0.2, fout=XF)
-place(mus, seg(B_IN - PRE, HIT - PRE + XF), v_p1 - PRE, fin=XF, fout=XF)
-place(mus, seg(HIT - PRE, CUT_A - PRE + XF), v_hit - PRE, fin=XF, fout=XF)
-place(mus, seg(CUT_B - PRE, END_SONG), v_cut - PRE, fin=XF)
+PREROLL = 0.9                                  # MR enters ~11.5 s and rises slowly under the live sound
+RISE = 5.5
+def edit(song):
+    seg = lambda a, b: song[int(a * SR): int(b * SR)].copy()
+    out = np.zeros((N, 2))
+    place(out, seg(S0 - PREROLL, P1_END - PRE + XF), T_START - PREROLL, fin=0.0, fout=XF)
+    k = int(RISE * SR); i = int((T_START - PREROLL) * SR)
+    out[i:i + k] *= (np.sin(np.linspace(0, np.pi / 2, k)) ** 2)[:, None]
+    place(out, seg(B_IN - PRE, HIT - PRE + XF), v_p1 - PRE, fin=XF, fout=XF)
+    place(out, seg(HIT - PRE, CUT_A - PRE + XF), v_hit - PRE, fin=XF, fout=XF)
+    place(out, seg(CUT_B - PRE, END_SONG), v_cut - PRE, fin=XF)
+    return out
+
+
+eds = {k: edit(v) for k, v in songs.items()}
+if HYB:
+    w = np.clip((t - HYB[0]) / (HYB[1] - HYB[0]), 0, 1)[:, None]
+    mus = eds["mr"] * (1 - w) + eds["full"] * w
+else:
+    mus = next(iter(eds.values()))
 fo0, fo1 = 146.8, 149.95
 mus *= np.where(t < fo0, 1.0, np.cos(np.clip((t - fo0) / (fo1 - fo0), 0, 1) * np.pi / 2))[:, None]
 
@@ -171,10 +198,15 @@ vC0, vC1 = film(41.2), film(45.0)
 # ------------------------------------------------------------------ cinematic level arc (gentle, no pumping)
 p = smooth_env((mus ** 2).mean(axis=1), 2.0)
 meas = 10 * np.log10(p + 1e-12)
-if choir:
+if choir is True:
     pts = [(0, -25), (T_START, -24), (40, -22.5), (v_p1, -21.5), (v_p1 + 4, -25.5), (v_hit - 8, -24.5),
            (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
     amt, lim = 0.5, 5
+elif choir == "hybrid":
+    pts = [(0, -25), (T_START, -24.5), (40, -23.0), (v_p1, -22.0), (v_p1 + 4, -26.0), (v_hit - 8, -25.0),
+           (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
+    gain_amt = np.where(t < HYB[1], 0.9, 0.5)
+    amt, lim = gain_amt, np.where(t < HYB[1], 11, 5)
 else:
     pts = [(0, -25), (T_START, -24.5), (40, -23.0), (v_p1, -22.0), (v_p1 + 4, -26.0), (v_hit - 8, -25.0),
            (v_hit, -18.0), (v_chord, -17.5), (150, -18.5)]
@@ -199,14 +231,14 @@ def live_proc(x):
     return x
 
 
-LS = 21.0                                     # live window start (ends on Bm/D chords around 0:33-0:35)
-L_END = 13.9
+LS = 20.0                                     # live window start: overlap with the MR falls on Bm/Em chords
+L_END = 17.8
 live = live_proc(live_all[int(LS * SR): int((LS + L_END) * SR)].copy())
 live *= 10 ** (-25.5 / 20) / np.sqrt((live[int(2 * SR):int(10 * SR)] ** 2).mean())
 nl = len(live)
 tl = np.arange(nl) / SR
 env_l = np.clip(tl / 1.6, 0, 1) ** 1.2
-env_l *= np.where(tl < 11.0, 1.0, np.cos(np.clip((tl - 11.0) / (L_END - 11.0), 0, 1) * np.pi / 2))
+env_l *= np.where(tl < 12.0, 1.0, np.cos(np.clip((tl - 12.0) / (L_END - 12.0), 0, 1) * np.pi / 2) ** 1.4)
 live *= env_l[:, None]
 mix = mus.copy()
 mix[:nl] += live
