@@ -639,7 +639,7 @@ def build():
     # ---- E: fruit
     C.append(Clip(86.0, 89.8, "photo", "up9", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.5), dim=0.30, soft=5))
     C.append(Clip(89.2, 92.8, "photo", "up8", fin=0.6, fout=0.6, z=(1.06, 1.12), c0=(0.5, 0.5), dim=0.30, soft=5))
-    T.append(Txt(86.5, 92.3, [[("연합예배 이후", "label_l")]], y=335, fin=0.8, fout=0.6, scrim=0, shadow=0.9))
+    T.append(Txt(86.5, 92.3, [[("2026 캠퍼스 사역으로 맺어진 열매", "label_l")]], y=335, fin=0.8, fout=0.6, scrim=0, shadow=0.9))
     T.append(Txt(87.2, 92.3, [[("4", "num_b"), (" 명", "num_unit")]], x=W / 2 - 320, y=500, fin=0.9, fout=0.6, scrim=0.5, shadow=0.9))
     T.append(Txt(87.6, 92.3, [[("CCC에 새로 등록한 학생", "stat")]], x=W / 2 - 320, y=665, fin=0.9, fout=0.6, rise=8, scrim=0, shadow=0.9))
     T.append(Txt(88.2, 92.3, [[("2", "num_b"), (" 명", "num_unit")]], x=W / 2 + 320, y=500, fin=0.9, fout=0.6, scrim=0.5, shadow=0.9))
