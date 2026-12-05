@@ -5,11 +5,20 @@
 예산 정보는 확정 전이라 넣지 않았다.
 
 - 화면: 1920×1080, 30fps, 2.39:1 레터박스, 필름 그레인, 따뜻한 톤
-- 음악: 자체 합성 시네마틱 스코어 (D장조, 75 BPM, 한 마디 3.2초). 오프닝 12초는 현장 찬양 실황음
+- 음악 (v2): 「오소서 진리의 성령님」 합창+오케스트라 음원에서 합창(가사)을 Demucs로 분리·제거하고 오케스트라만 사용.
+  오프닝 12초는 그날 현장 찬양 실황음. 곡 편집:
+  - 곡 0:16(인트로 5마디째) → 1:11(1절 끝) : 영상 0:12–1:07, 몽타주 컷이 한 마디(4박)마다 맞음
+  - 곡 1:59(후렴 마지막 줄) → 2:26 : 영상 1:07–1:34, 1:11에 잔잔해지며 "돌아가자는 부르심은" 등장, 브리지 고조가 "불씨"까지
+  - 곡 2:26.6 마지막 후렴 첫 타격 = "2027" 타이틀 (1:34.6), 반복 16박 한 번 제거, 마지막 화음 = 엔딩 카드 (2:24.0)
+- 믹스 (무대 PA 기준): 160 Hz 이하 모노, 28 Hz 이하 컷, 적당한 스테레오 폭(L/R 상관 0.77), 홀 리버브,
+  mp3 고역 대역 확장, 구간별 레벨로 회고(약) → 잔잔함 → 2027 클라이맥스(강) 곡선, -16 LUFS / -2 dBTP, LRA 약 5 LU
+- 이전 버전(v1)의 합성 스코어는 `tools/score.py` (임팩트·스웰 효과음 생성용으로 계속 사용)
 - 사진 보정: 무대 조명이 없고 뒤 LED 화면이 밝아 사람이 어둡게 찍힌 사진은 로컬 톤매핑(밝은 화면은 유지하고 인물 쪽 노출을 올림),
   그림자 녹색 캐스트 제거, 노이즈 제거를 적용 (`tools/relight.py`)
 
 ## 구성과 자막
+
+표의 시간은 설계 기준(v1). v2에서는 `render.py`의 `load_warp()`가 음악 박에 맞춰 ±3초 안에서 재배치한다.
 
 | 시간 | 장면 | 자막 |
 |---|---|---|
@@ -46,9 +55,11 @@
 ```
 python3 tools/prep_all.py ROOT          # ROOT/drive, ROOT/up 사진 → ROOT/prep (보정)
 python3 tools/extract_video.py ROOT/mov/stab2468.mp4 73.9 2.6 ROOT/vid/vA   # 영상 구간 (vB, vC 동일)
-python3 tools/score.py ROOT/audio/score.wav
-python3 tools/mix.py ROOT/audio/score.wav ROOT/mov/IMG_2468.MOV ROOT/audio/final_mix.wav
-python3 tools/render.py ROOT ROOT/out/video_noaudio.mp4 --workers 4
+python3 -m demucs -n htdemucs --shifts 2 -o ROOT/music/sep ROOT/music/ososo.mp3   # 합창 분리
+python3 tools/music_analyze.py      # 템포·박 (ROOT/music/beats.npy)
+python3 tools/music_jumps.py        # 매끄러운 컷 지점 탐색
+python3 tools/music_mix2.py ROOT    # 편집+믹스 → ROOT/audio/final_mix_v2.wav, ROOT/music/anchors.json
+python3 tools/render.py ROOT ROOT/out/video_v2_noaudio.mp4 --workers 4   # anchors.json으로 영상 타임라인을 음악에 고정
 ```
 
 자막 문구와 시간은 `tools/render.py`의 `build()`에, 음악 구성은 `tools/score.py`의 `PROG`·`MOTIF`에 있다.

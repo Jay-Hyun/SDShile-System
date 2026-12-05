@@ -628,8 +628,29 @@ CLIPS, TEXTS = None, None
 EMB = None
 
 
+WARP_OLD = [0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 150.0]
+WARP_NEW = list(WARP_OLD)
+
+
+def load_warp(root):
+    """Design timeline (old) -> music-locked timeline (new), from music/anchors.json."""
+    global WARP_NEW
+    fn = os.path.join(root, "music", "anchors.json")
+    if not os.path.exists(fn):
+        return
+    import json
+    a = json.load(open(fn))
+    f = a["beat"] * 4 / 3.2           # one montage shot (3.2 s in the design) = one bar
+    WARP_NEW = [0.0, 12.4, 12.4 + 48.0 * f, a["hit"], a["chord"] - 7.24, a["chord"], 150.0]
+
+
+def design_time(t_new):
+    return float(np.interp(t_new, WARP_NEW, WARP_OLD))
+
+
 def render_frame(fi):
-    t = fi / FPS
+    t_new = fi / FPS
+    t = design_time(t_new)
     frame = np.zeros((H, W, 3), np.float32)
     for c in CLIPS:
         w = c.weight(t)
@@ -656,14 +677,15 @@ def render_frame(fi):
     gw = 0.022 + 0.03 * np.clip(lum * (1 - lum) * 4, 0, 1)
     frame += grain(fi)[..., None] * gw
     # global fade at the very end
-    if t > 149.2:
-        frame *= max(0.0, (150.0 - t) / 0.8)
+    if t_new > 149.2:
+        frame *= max(0.0, (150.0 - t_new) / 0.8)
     return np.clip(frame * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
 def init(root):
     global ROOT, CLIPS, TEXTS, EMB
     ROOT = root
+    load_warp(root)
     CLIPS, TEXTS = build()
     EMB = Embers()
 
