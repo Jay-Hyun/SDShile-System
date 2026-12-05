@@ -67,6 +67,12 @@ STYLES = {
     "src": ("Pretendard-Medium.ttf", 27, (0.80, 0.82, 0.85), 1),
     "label_l": ("Pretendard-Bold.ttf", 40, AMBER, 6),
     "title_kr": ("Pretendard-SemiBold.ttf", 40, AMBER, 8),
+    "plan_h": ("NotoSerifKR_600SemiBold.ttf", 58, WHITE, 2),
+    "plan_hs": ("Pretendard-Medium.ttf", 36, GRAY, 2),
+    "plan_m": ("Pretendard-Bold.ttf", 44, AMBER, 1),
+    "plan_e": ("Pretendard-SemiBold.ttf", 50, WHITE, 0),
+    "plan_ea": ("Pretendard-Bold.ttf", 50, AMBER, 0),
+    "plan_eg": ("Pretendard-Medium.ttf", 46, GRAY, 0),
     "title_s2": ("Pretendard-Medium.ttf", 52, WHITE, 8),
     "title_en": ("Pretendard-Bold.ttf", 104, WHITE, 12),
     "title_on": ("NotoSerifKR_500Medium.ttf", 54, AMBER, 3),
@@ -414,7 +420,7 @@ class Embers:
 
 def ember_intensity(t):
     pts = [(91.8, 0), (93.6, 0.8), (95.6, 1.0), (100.6, 1.0), (101.4, 0.55), (109.6, 0.55), (110.2, 0.7),
-           (117.8, 0.7), (118.4, 0.3), (130.6, 0.3), (131.2, 0.55), (137.0, 0.55), (138.5, 1.0), (148.6, 1.0),
+           (116.8, 0.7), (117.4, 0.3), (128.6, 0.3), (129.2, 0.35), (137.0, 0.35), (138.5, 1.0), (148.6, 1.0),
            (150.0, 0.0)]
     if t <= pts[0][0] or t >= pts[-1][0]:
         return 0.0
@@ -486,7 +492,7 @@ def draw_dot(frame, c, r, col, a):
 
 
 def g_tracks(frame, t):
-    t0, t1 = 109.8, 118.0
+    t0, t1 = 109.8, 117.0
     if not (t0 <= t <= t1):
         return
     fo = env(t, t0, t1, 0.0, 0.6)
@@ -527,6 +533,20 @@ TL_EVENTS = [  # month, above?, month label, event lines [(text, style)], highli
     (11.0, True, "11월", [[("가을 연합예배", "tl_ea")]]),
     (12.0, False, "12월", [[("신우회 조찬기도회", "tl_ea")]]),
 ]
+
+
+def g_plan(frame, t):
+    t0, t1 = 128.8, 137.4
+    if not (t0 <= t <= t1):
+        return
+    fo = env(t, t0, t1, 0.0, 0.6)
+    pd = ease_out((t - 129.2) / 1.2)
+    if pd > 0:
+        draw_line(frame, (W / 2 - 15, 280), (W / 2 - 15, 280 + 505 * pd), GRAY, 0.35 * fo)
+    for ci, cx in enumerate((230, 1030)):
+        pu = ease_out((t - (129.3 + ci * 0.5)) / 0.8)
+        if pu > 0:
+            draw_line(frame, (cx, 340), (cx + 600 * pu, 340), AMBER, 0.55 * fo, th=2)
 
 
 def g_timeline(frame, t):
@@ -657,36 +677,59 @@ def build():
                  y=H / 2 + 45, fin=0.9, fout=0.5))
     T.append(Txt(106.2, 110.0, [[("모인 우리가,", "serif_m")], [("이 캠퍼스에 청년 선교의 불을 지핍니다.", "serif_m")]],
                  y=H / 2, fin=0.8, fout=0.5))
-    C.append(Clip(109.8, 118.2, "blur", "004", fin=0.6, fout=0.6, z=(1.05, 1.12), c0=(0.5, 0.5), dim=0.3))
-    T.append(Txt(110.1, 117.6, [[("생명샘교회 캠퍼스 사역", "label")], [("함께 예배하는 길, 다음 세대를 세우는 길", "serif_m")]],
+    C.append(Clip(109.8, 117.2, "blur", "004", fin=0.6, fout=0.6, z=(1.05, 1.12), c0=(0.5, 0.5), dim=0.3))
+    T.append(Txt(110.1, 116.6, [[("생명샘교회 캠퍼스 사역", "label")], [("함께 예배하는 길, 다음 세대를 세우는 길", "serif_m")]],
                  y=275, fin=0.9, fout=0.6, spacing=1.7, scrim=0))
-    T.append(Txt(111.5, 117.6, [[("TRACK 01", "label")], [("연합사역", "serif_l")], [],
+    T.append(Txt(111.5, 116.6, [[("TRACK 01", "label")], [("연합사역", "serif_l")], [],
                                 [("캠퍼스와 지역교회가", "sans_m")], [("함께 예배하고, 함께 기도합니다", "sans_m")]],
                  x=W / 2 - 440, y=675, fin=1.0, fout=0.6, spacing=1.4, scrim=0))
-    T.append(Txt(112.3, 117.6, [[("TRACK 02", "label")], [("장학사역", "serif_l")], [],
+    T.append(Txt(112.3, 116.6, [[("TRACK 02", "label")], [("장학사역", "serif_l")], [],
                                 [("생명샘교회 장학위원회가", "sans_m")], [("다음 세대의 배움과 믿음을 세웁니다", "sans_m")]],
                  x=W / 2 + 440, y=675, fin=1.0, fout=0.6, spacing=1.4, scrim=0))
     # 강단교류 — split, photo left
-    C.append(Clip(118.0, 124.8, "photo", "029", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.52),
+    C.append(Clip(117.0, 123.2, "photo", "029", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.52),
                   region=(0, LB, 860, H - 2 * LB), dim=0.92))
-    T.append(Txt(118.6, 124.2, [[("01  ·  강단교류", "label")], [("교회는 캠퍼스로,", "serif_l")], [("캠퍼스는 교회로.", "serif_l")]],
+    T.append(Txt(117.5, 122.6, [[("01  ·  강단교류", "label")], [("교회는 캠퍼스로,", "serif_l")], [("캠퍼스는 교회로.", "serif_l")]],
                  x=950, y=405, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.5, scrim=0))
-    T.append(Txt(119.6, 124.2, [[("3월 · 9월", "tl_m")], [("CCC 간사  →  생명샘교회 청년 예배", "sans_m")], [],
+    T.append(Txt(118.4, 122.6, [[("3월 · 9월", "tl_m")], [("CCC 간사  →  생명샘교회 청년 예배", "sans_m")], [],
                                 [("10월", "tl_m")], [("생명샘교회 목사  →  CCC 화요 예배", "sans_m")]],
                  x=950, y=730, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
     # 교직원 신우회 — split, photo right
-    C.append(Clip(124.4, 131.2, "photo", "018", fin=0.6, fout=0.6, z=(1.1, 1.2), c0=(0.66, 0.5), c1=(0.7, 0.48),
+    C.append(Clip(122.8, 129.0, "photo", "018", fin=0.6, fout=0.6, z=(1.1, 1.2), c0=(0.66, 0.5), c1=(0.7, 0.48),
                   region=(1080, LB, 840, H - 2 * LB), dim=0.92))
-    T.append(Txt(125.0, 130.6, [[("02  ·  교직원 신우회", "label")], [("학생들 곁에,", "serif_l")], [("먼저 기도하는", "serif_l")], [("어른들이 있도록", "serif_l")]],
+    T.append(Txt(123.3, 128.4, [[("02  ·  교직원 신우회", "label")], [("학생들 곁에,", "serif_l")], [("먼저 기도하는", "serif_l")], [("어른들이 있도록", "serif_l")]],
                  x=130, y=395, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
-    T.append(Txt(126.0, 130.6, [[("3–4월", "tl_m")], [("신앙의 교수님들과 티타임", "sans_m")], [],
+    T.append(Txt(124.1, 128.4, [[("3–4월", "tl_m")], [("신앙의 교수님들과 티타임", "sans_m")], [],
                                 [("12월", "tl_m")], [("교직원 신우회 첫 조찬기도회", "sans_m")]],
                  x=130, y=770, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.25, scrim=0))
-    # annual timeline
-    T.append(Txt(131.0, 137.0, [[("2027 연간 플랜", "label")]], y=300, fin=0.8, fout=0.6, scrim=0))
-    T.append(Txt(132.6, 137.0, [[("작게, 꾸준히, 기도로", "serif_m_a")]], y=785, fin=1.0, fout=0.6, scrim=0))
+    # annual plan: two semester columns, one row per month, key events in amber
+    T.append(Txt(128.6, 137.0, [[("2027 연간 플랜", "label_l")]], y=212, fin=0.8, fout=0.6, scrim=0))
+    COLS = ((230, "1학기", "2–6월", [("2월", [("신입생 OT 전도", "plan_e")]),
+                                    ("3월", [("강단교류", "plan_ea")]),
+                                    ("3–4월", [("교수님 티타임", "plan_ea")]),
+                                    ("4월", [("지구채플 섬김", "plan_e")]),
+                                    ("5월", [("상반기 연합예배", "plan_ea")]),
+                                    ("5월", [("정왕역 거리찬양", "plan_e")])]),
+            (1030, "2학기", "9–12월", [("9월", [("강단교류", "plan_ea"), (" · 청년 리더 격려", "plan_e")]),
+                                      ("10월", [("강단교류", "plan_ea"), (" · 지구채플 섬김", "plan_e")]),
+                                      ("11월", [("가을 연합예배", "plan_ea")]),
+                                      ("12월", [("교직원 신우회 조찬기도회", "plan_ea")]),
+                                      ("7–8월", [("방학 · 수련회 기도 응원", "plan_eg")]),
+                                      ("연중", [("캠퍼스 선교 중보기도", "plan_e")])]))
+    for ci, (cx, head, sub, rows) in enumerate(COLS):
+        t_head = 129.0 + ci * 0.5
+        T.append(Txt(t_head, 137.0, [[(head, "plan_h"), ("   " + sub, "plan_hs")]], x=cx, y=292, align="left",
+                     anchor="left", fin=0.8, fout=0.6, rise=8, scrim=0))
+        for ri, (mon, ev) in enumerate(rows):
+            tr = t_head + 0.45 + ri * 0.32
+            yy = 398 + ri * 70
+            T.append(Txt(tr, 137.0, [[(mon, "plan_m")]], x=cx, y=yy + 3, align="left", anchor="left", fin=0.6,
+                         fout=0.6, rise=6, blur=3, scrim=0))
+            T.append(Txt(tr + 0.08, 137.0, [ev], x=cx + 160, y=yy, align="left", anchor="left", fin=0.6, fout=0.6,
+                         rise=6, blur=3, scrim=0))
+    T.append(Txt(132.8, 137.0, [[("작게, 꾸준히, 기도로", "serif_m_a")]], y=838, fin=1.0, fout=0.6, scrim=0))
     T.append(Txt(133.4, 137.0, [[("“번제보다 하나님을 아는 것을 원하노라”  호세아 6:6", "sans_s2")]],
-                 y=855, fin=1.0, fout=0.6, rise=6, scrim=0))
+                 y=900, fin=1.0, fout=0.6, rise=6, scrim=0))
     # ---- G: outro
     C.append(Clip(137.2, 150.0, "dawn", None, fin=1.2, fout=0.9))
     T.append(Txt(138.2, 143.6, [[("우리가 여호와를 알자 힘써 여호와를 알자", "serif_m")],
@@ -766,7 +809,7 @@ class Dust:
 def dust_intensity(t):
     pts = [(3.0, 0), (4.0, 0.6), (12.0, 0.6), (12.3, 0), (18.6, 0), (19.6, 0.6), (60.2, 0.6), (61.0, 0),
            (73.0, 0), (74.0, 0.55), (92.6, 0.55), (93.2, 0), (100.6, 0), (101.4, 0.35), (109.8, 0.35),
-           (110.4, 0), (117.8, 0), (118.6, 0.3), (131.0, 0.3), (131.6, 0)]
+           (110.4, 0), (116.8, 0), (117.6, 0.3), (128.8, 0.3), (129.4, 0)]
     if t <= pts[0][0] or t >= pts[-1][0]:
         return 0.0
     for (a, va), (b, vb) in zip(pts, pts[1:]):
@@ -858,7 +901,7 @@ def render_frame(fi):
         tx.draw(frame, t, "scrim")
     for tx in TEXTS:
         tx.draw(frame, t, "text")
-    g_timeline(frame, t)
+    g_plan(frame, t)
     if -1.9 < t < 2.75:
         pdv = ease_out((t + 1.8) / 0.9) * env(t, -1.9, 2.75, 0.2, 0.6)
         draw_line(frame, (W / 2 - 170 * pdv, 572), (W / 2 + 170 * pdv, 572), AMBER, 0.85 * pdv, th=2)
