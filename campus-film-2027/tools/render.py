@@ -62,9 +62,10 @@ STYLES = {
     "sans_open2": ("Pretendard-Medium.ttf", 52, DIMW, 6),
     "sans_s2": ("Pretendard-Medium.ttf", 36, GRAY, 2),
     "sans_xs": ("Pretendard-Regular.ttf", 31, GRAY, 1),
-    "credit": ("Pretendard-Medium.ttf", 34, (0.90, 0.91, 0.93), 1),
-    "credit_l": ("Pretendard-Bold.ttf", 31, AMBER, 5),
-    "src": ("Pretendard-Medium.ttf", 27, (0.80, 0.82, 0.85), 1),
+    "credit": ("Pretendard-Medium.ttf", 40, (0.90, 0.91, 0.93), 1),
+    "credit_team": ("Pretendard-Medium.ttf", 46, DIMW, 3),
+    "credit_l": ("Pretendard-Bold.ttf", 38, AMBER, 5),
+    "src": ("Pretendard-Medium.ttf", 31, (0.80, 0.82, 0.85), 1),
     "label_l": ("Pretendard-Bold.ttf", 40, AMBER, 6),
     "title_kr": ("Pretendard-SemiBold.ttf", 40, AMBER, 8),
     "plan_h": ("NotoSerifKR_600SemiBold.ttf", 58, WHITE, 2),
@@ -624,7 +625,7 @@ def build():
     C.append(Clip(41.2, 45.0, "video", "vC", fin=0.6, fout=0.6, z=(1.0, 1.05), c0=(0.5, 0.5), speed=0.66))
     C.append(Clip(44.4, 48.2, "photo", "027", fin=0.6, fout=0.6, z=(1.0, 1.12), c0=(0.52, 0.6)))
     C.append(Clip(47.6, 51.4, "photo", "024", fin=0.6, fout=0.6, z=(1.45, 1.6), c0=(0.64, 0.6), c1=(0.65, 0.58)))
-    C.append(Clip(50.8, 54.6, "photo", "012", fin=0.6, fout=0.6, z=(1.0, 1.1), c0=(0.5, 0.42)))
+    C.append(Clip(50.8, 54.6, "photo", "up27", fin=0.6, fout=0.6, z=(1.06, 1.18), c0=(0.43, 0.6), c1=(0.47, 0.64)))
     T.append(Txt(25.8, 30.9, [[("학생과 교수, 교직원, 그리고 지역교회가", "serif_m")], [("처음으로 한자리에 섰습니다.", "serif_m")]],
                  y=810, fin=1.0, fout=0.7))
     T.append(Txt(31.8, 37.4, [[("교회도, 단체도 달랐지만", "serif_l")]], y=830, fin=1.0, fout=0.7))
@@ -736,16 +737,16 @@ def build():
                                 [("그의 나타나심은 ", "serif_m"), ("새벽 빛", "serif_m_a"), (" 같이 어김없나니", "serif_m")],
                                 [], [("호세아 6:3", "ref")]],
                  y=H / 2 - 20, fin=1.5, fout=0.8, spacing=1.35, reveal="wipe", scrim=0.35))
-    T.append(Txt(144.3, 149.3, [[("2027, 이 캠퍼스에도", "serif_l")], [("새벽", "serif_l_a"), ("이 옵니다.", "serif_l")]],
-                 y=345, fin=1.4, fout=0.8, reveal="wipe", scrim=0.35))
-    T.append(Txt(145.4, 149.3, [[("한국공학대학교 · 경기과학기술대학교 CCC   ×   생명샘교회 캠퍼스 사역팀", "sans_s")]],
-                 y=540, fin=1.0, fout=0.8, rise=8, scrim=0.25))
+    T.append(Txt(144.3, 149.3, [[("2027, 이 캠퍼스에도", "serif_xl")], [("새벽", "serif_xl_a"), ("이 옵니다.", "serif_xl")]],
+                 y=330, fin=1.4, fout=0.8, reveal="wipe", scrim=0.35))
+    T.append(Txt(145.4, 149.3, [[("한국공학대학교 · 경기과학기술대학교 CCC   ×   생명샘교회 캠퍼스 사역팀", "credit_team")]],
+                 y=548, fin=1.0, fout=0.8, rise=8, scrim=0.25))
     T.append(Txt(146.1, 149.3, [[("함께한 교회와 공동체", "credit_l")],
                                 [("솔빛교회 · 빛소망교회 · 함께하는신일교회 · 양떼교회 · 군자대현교회", "credit")],
                                 [("안산오륜교회 · 시흥소명학교 · 생명샘교회 · 한국대학생선교회(CCC)", "credit")]],
-                 y=690, fin=1.0, fout=0.8, rise=6, spacing=1.5, scrim=0.35, shadow=0.85))
+                 y=710, fin=1.0, fout=0.8, rise=6, spacing=1.5, scrim=0.35, shadow=0.85))
     T.append(Txt(144.8, 149.3, [[("BGM  오소서 진리의 성령님 - 기쁜찬양교회", "src")]],
-                 x=W - 70, y=LB + 34, align="right", anchor="right", fin=1.0, fout=0.8, rise=0, blur=2, scrim=0, shadow=0.8))
+                 x=W - 70, y=LB + 38, align="right", anchor="right", fin=1.0, fout=0.8, rise=0, blur=2, scrim=0, shadow=0.8))
     return C, T
 
 
