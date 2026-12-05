@@ -46,39 +46,39 @@ def font(name, size):
 
 
 STYLES = {
-    "serif_xl": ("NotoSerifKR_600SemiBold.ttf", 64, WHITE, 2),
-    "serif_xl_a": ("NotoSerifKR_600SemiBold.ttf", 64, AMBER, 2),
-    "serif_xl_g": ("NotoSerifKR_500Medium.ttf", 64, GRAY, 2),
-    "serif_l": ("NotoSerifKR_600SemiBold.ttf", 56, WHITE, 1),
-    "serif_l_a": ("NotoSerifKR_600SemiBold.ttf", 56, AMBER, 1),
-    "serif_m": ("NotoSerifKR_500Medium.ttf", 48, WHITE, 1),
-    "serif_m_a": ("NotoSerifKR_600SemiBold.ttf", 48, AMBER, 1),
-    "num": ("NotoSerifKR_400Regular.ttf", 170, WHITE, 6),
+    "serif_xl": ("NotoSerifKR_600SemiBold.ttf", 74, WHITE, 2),
+    "serif_xl_a": ("NotoSerifKR_600SemiBold.ttf", 74, AMBER, 2),
+    "serif_xl_g": ("NotoSerifKR_500Medium.ttf", 74, GRAY, 2),
+    "serif_l": ("NotoSerifKR_600SemiBold.ttf", 66, WHITE, 1),
+    "serif_l_a": ("NotoSerifKR_600SemiBold.ttf", 66, AMBER, 1),
+    "serif_m": ("NotoSerifKR_500Medium.ttf", 58, WHITE, 1),
+    "serif_m_a": ("NotoSerifKR_600SemiBold.ttf", 58, AMBER, 1),
+    "num": ("NotoSerifKR_400Regular.ttf", 190, WHITE, 6),
     "num_m": ("NotoSerifKR_400Regular.ttf", 120, WHITE, 4),
     "num_m_a": ("NotoSerifKR_500Medium.ttf", 120, AMBER, 4),
-    "year": ("NotoSerifKR_300Light.ttf", 250, WHITE, 24),
-    "sans_s": ("Pretendard-Medium.ttf", 30, DIMW, 5),
-    "sans_open": ("Pretendard-SemiBold.ttf", 66, WHITE, 14),
-    "sans_open2": ("Pretendard-Medium.ttf", 40, DIMW, 6),
-    "sans_s2": ("Pretendard-Medium.ttf", 26, GRAY, 2),
-    "sans_xs": ("Pretendard-Regular.ttf", 23, GRAY, 1),
-    "credit": ("Pretendard-Medium.ttf", 25, (0.90, 0.91, 0.93), 1),
-    "credit_l": ("Pretendard-Bold.ttf", 23, AMBER, 5),
-    "src": ("Pretendard-Medium.ttf", 21, (0.80, 0.82, 0.85), 1),
-    "label_l": ("Pretendard-Bold.ttf", 32, AMBER, 6),
-    "num_b": ("NotoSerifKR_600SemiBold.ttf", 150, WHITE, 2),
-    "num_unit": ("NotoSerifKR_600SemiBold.ttf", 60, WHITE, 1),
-    "stat": ("Pretendard-SemiBold.ttf", 40, WHITE, 1),
-    "name_l": ("Pretendard-SemiBold.ttf", 48, WHITE, 1),
-    "sans_m": ("Pretendard-Medium.ttf", 36, DIMW, 1),
-    "sans_mw": ("Pretendard-SemiBold.ttf", 34, WHITE, 1),
-    "label": ("Pretendard-Bold.ttf", 25, AMBER, 7),
-    "ref": ("Pretendard-Medium.ttf", 26, GRAY, 2),
-    "title_s": ("Pretendard-Medium.ttf", 40, WHITE, 16),
-    "tl_m": ("Pretendard-Bold.ttf", 23, AMBER, 1),
-    "tl_e": ("Pretendard-Medium.ttf", 24, WHITE, 0),
-    "tl_eg": ("Pretendard-Regular.ttf", 22, GRAY, 0),
-    "tl_ea": ("Pretendard-Bold.ttf", 24, AMBER, 0),
+    "year": ("NotoSerifKR_300Light.ttf", 270, WHITE, 24),
+    "sans_s": ("Pretendard-Medium.ttf", 36, DIMW, 5),
+    "sans_open": ("Pretendard-SemiBold.ttf", 76, WHITE, 14),
+    "sans_open2": ("Pretendard-Medium.ttf", 46, DIMW, 6),
+    "sans_s2": ("Pretendard-Medium.ttf", 32, GRAY, 2),
+    "sans_xs": ("Pretendard-Regular.ttf", 27, GRAY, 1),
+    "credit": ("Pretendard-Medium.ttf", 30, (0.90, 0.91, 0.93), 1),
+    "credit_l": ("Pretendard-Bold.ttf", 27, AMBER, 5),
+    "src": ("Pretendard-Medium.ttf", 24, (0.80, 0.82, 0.85), 1),
+    "label_l": ("Pretendard-Bold.ttf", 36, AMBER, 6),
+    "num_b": ("NotoSerifKR_600SemiBold.ttf", 175, WHITE, 2),
+    "num_unit": ("NotoSerifKR_600SemiBold.ttf", 70, WHITE, 1),
+    "stat": ("Pretendard-SemiBold.ttf", 48, WHITE, 1),
+    "name_l": ("Pretendard-SemiBold.ttf", 56, WHITE, 1),
+    "sans_m": ("Pretendard-Medium.ttf", 42, DIMW, 1),
+    "sans_mw": ("Pretendard-SemiBold.ttf", 40, WHITE, 1),
+    "label": ("Pretendard-Bold.ttf", 30, AMBER, 7),
+    "ref": ("Pretendard-Medium.ttf", 30, GRAY, 2),
+    "title_s": ("Pretendard-Medium.ttf", 48, WHITE, 16),
+    "tl_m": ("Pretendard-Bold.ttf", 26, AMBER, 1),
+    "tl_e": ("Pretendard-Medium.ttf", 27, WHITE, 0),
+    "tl_eg": ("Pretendard-Regular.ttf", 25, GRAY, 0),
+    "tl_ea": ("Pretendard-Bold.ttf", 27, AMBER, 0),
 }
 
 
@@ -457,14 +457,14 @@ def g_tracks(frame, t):
     # branch lines from the header down to the two columns
     p = ease_out((t - 110.7) / 1.1)
     if p > 0:
-        cx, ytop = W / 2, 372
+        cx, ytop = W / 2, 382
         draw_line(frame, (cx, ytop), (cx, ytop + 50 * p), AMBER, 0.7 * fo)
         if p > 0.4:
             q = (p - 0.4) / 0.6
-            draw_line(frame, (cx, ytop + 50), (cx - 360 * q, ytop + 50), AMBER, 0.7 * fo)
-            draw_line(frame, (cx, ytop + 50), (cx + 360 * q, ytop + 50), AMBER, 0.7 * fo)
+            draw_line(frame, (cx, ytop + 50), (cx - 410 * q, ytop + 50), AMBER, 0.7 * fo)
+            draw_line(frame, (cx, ytop + 50), (cx + 410 * q, ytop + 50), AMBER, 0.7 * fo)
         if p >= 1.0:
-            for sx in (-360, 360):
+            for sx in (-410, 410):
                 draw_dot(frame, (cx + sx, ytop + 50), 4.5, AMBER, fo)
     # vertical divider
     pd = ease_out((t - 111.3) / 1.0)
@@ -577,10 +577,10 @@ def build():
     C.append(Clip(57.2, 61.0, "photo", "029", fin=0.6, fout=0.9, z=(1.0, 1.08), c0=(0.5, 0.5), c1=(0.52, 0.54)))
     T.append(Txt(55.0, 60.2, [[("말씀", "label_l")], [("이호창 목사  ·  생명샘교회", "name_l")]],
                  x=140, y=835, align="left", anchor="left", fin=0.9, fout=0.6, spacing=1.5, scrim=0.85, shadow=0.85))
-    T.append(Txt(60.9, 66.5, [[("우리는 왜 예배하는가", "label")]], y=345, fin=0.8, fout=0.6, scrim=0))
-    T.append(Txt(61.4, 66.5, [[("돌아가기 위해", "serif_l"), ("    호 6:1", "ref")]], y=470, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
-    T.append(Txt(62.5, 66.5, [[("그분 앞에 서기 위해", "serif_l"), ("    호 6:2", "ref")]], y=565, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
-    T.append(Txt(63.6, 66.5, [[("힘써 그분을 알기 위해", "serif_l"), ("    호 6:3", "ref")]], y=660, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(60.9, 66.5, [[("우리는 왜 예배하는가", "label")]], y=330, fin=0.8, fout=0.6, scrim=0))
+    T.append(Txt(61.4, 66.5, [[("돌아가기 위해", "serif_l"), ("    호 6:1", "ref")]], y=455, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(62.5, 66.5, [[("그분 앞에 서기 위해", "serif_l"), ("    호 6:2", "ref")]], y=562, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(63.6, 66.5, [[("힘써 그분을 알기 위해", "serif_l"), ("    호 6:3", "ref")]], y=669, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
     T.append(Txt(67.3, 72.9, [[("오라 ", "serif_xl"), ("우리가", "serif_xl_a"), (" 여호와께로 돌아가자", "serif_xl")], [],
                               [("호세아 6:1", "ref")]], y=H / 2, fin=1.3, fout=0.7, spacing=1.0, reveal="wipe", scrim=0))
     C.append(Clip(73.2, 80.0, "photo", "028", fin=1.0, fout=0.6, z=(1.0, 1.12), c0=(0.55, 0.45), dim=0.78))
@@ -612,29 +612,29 @@ def build():
                  y=H / 2, fin=0.8, fout=0.5))
     C.append(Clip(109.8, 118.2, "blur", "004", fin=0.6, fout=0.6, z=(1.05, 1.12), c0=(0.5, 0.5), dim=0.3))
     T.append(Txt(110.1, 117.6, [[("생명샘교회 캠퍼스 사역", "label")], [("함께 예배하는 길, 다음 세대를 세우는 길", "serif_m")]],
-                 y=300, fin=0.9, fout=0.6, spacing=1.7, scrim=0))
+                 y=290, fin=0.9, fout=0.6, spacing=1.7, scrim=0))
     T.append(Txt(111.5, 117.6, [[("TRACK 01", "label")], [("연합사역", "serif_l")], [],
                                 [("캠퍼스와 지역교회가", "sans_m")], [("함께 예배하고, 함께 기도합니다", "sans_m")]],
-                 x=W / 2 - 360, y=640, fin=1.0, fout=0.6, spacing=1.45, scrim=0))
+                 x=W / 2 - 410, y=650, fin=1.0, fout=0.6, spacing=1.42, scrim=0))
     T.append(Txt(112.3, 117.6, [[("TRACK 02", "label")], [("장학사역", "serif_l")], [],
                                 [("생명샘교회 장학위원회가", "sans_m")], [("다음 세대의 배움과 믿음을 세웁니다", "sans_m")]],
-                 x=W / 2 + 360, y=640, fin=1.0, fout=0.6, spacing=1.45, scrim=0))
+                 x=W / 2 + 410, y=650, fin=1.0, fout=0.6, spacing=1.42, scrim=0))
     # 강단교류 — split, photo left
     C.append(Clip(118.0, 124.8, "photo", "029", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.52),
-                  region=(0, LB, 900, H - 2 * LB), dim=0.92))
+                  region=(0, LB, 860, H - 2 * LB), dim=0.92))
     T.append(Txt(118.6, 124.2, [[("01  ·  강단교류", "label")], [("교회는 캠퍼스로,", "serif_l")], [("캠퍼스는 교회로.", "serif_l")]],
-                 x=1010, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
+                 x=950, y=420, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.55, scrim=0))
     T.append(Txt(119.6, 124.2, [[("3월 · 9월", "tl_m")], [("CCC 간사  →  생명샘교회 청년 예배", "sans_m")], [],
                                 [("10월", "tl_m")], [("생명샘교회 목사  →  CCC 화요 예배", "sans_m")]],
-                 x=1010, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
+                 x=950, y=700, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
     # 교직원 신우회 — split, photo right
     C.append(Clip(124.4, 131.2, "photo", "018", fin=0.6, fout=0.6, z=(1.1, 1.2), c0=(0.66, 0.5), c1=(0.7, 0.48),
-                  region=(1020, LB, 900, H - 2 * LB), dim=0.92))
-    T.append(Txt(125.0, 130.6, [[("02  ·  교직원 신우회", "label")], [("학생들 곁에,", "serif_l")], [("먼저 기도하는 어른들이 있도록", "serif_l")]],
-                 x=150, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
+                  region=(1080, LB, 840, H - 2 * LB), dim=0.92))
+    T.append(Txt(125.0, 130.6, [[("02  ·  교직원 신우회", "label")], [("학생들 곁에,", "serif_l")], [("먼저 기도하는", "serif_l")], [("어른들이 있도록", "serif_l")]],
+                 x=130, y=420, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
     T.append(Txt(126.0, 130.6, [[("3–4월", "tl_m")], [("신앙의 교수님들과 티타임", "sans_m")], [],
                                 [("12월", "tl_m")], [("교직원 신우회 첫 조찬기도회", "sans_m")]],
-                 x=150, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
+                 x=130, y=735, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
     # annual timeline
     T.append(Txt(131.0, 137.0, [[("2027 연간 플랜", "label")]], y=300, fin=0.8, fout=0.6, scrim=0))
     T.append(Txt(132.6, 137.0, [[("작게, 꾸준히, 기도로", "serif_m_a")]], y=785, fin=1.0, fout=0.6, scrim=0))
