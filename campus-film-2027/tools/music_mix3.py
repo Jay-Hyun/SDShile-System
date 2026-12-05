@@ -156,7 +156,8 @@ i0 = int(np.argmin(np.abs(bt - 4.5)))
 S0 = float(bt[i0 + 16])
 P1_END, B_IN, HIT = nb(71.13), nb(119.39), nb(146.60)
 CHORD, END_SONG = 207.96, 217.45
-T_START = 12.4
+SHIFT = 3.7                                    # opening title card added before the footage
+T_START = 12.4 + SHIFT
 v_p1 = T_START + (P1_END - S0)
 v_hit = v_p1 + (HIT - B_IN)
 v_chord = v_hit + (CHORD - HIT)                # no cut in the final chorus: the song runs to its natural end
@@ -192,8 +193,8 @@ mus[i_t:] += lp(convolve(mus[i_t:], ir_hall), 6000, 2) * 0.22
 # design->film time for the visual moments the mix reacts to (same warp as render.py)
 beat = float(np.median(np.diff(bt)))
 f = beat * 4 / 3.2
-WO = [0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 147.0, 150.0]
-WN = [0.0, 12.4, 12.4 + 48.0 * f, v_hit, v_chord - 8.5, v_chord, v_chord + 2.7, END]
+WO = [-SHIFT, 0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 147.0, 150.0]
+WN = [0.0, SHIFT, T_START, T_START + 48.0 * f, v_hit, v_chord - 8.5, v_chord, v_chord + 2.7, END]
 film = lambda old: float(np.interp(old, WO, WN))
 vB0, vB1 = film(31.6), film(35.4)
 vC0, vC1 = film(41.2), film(45.0)
@@ -234,14 +235,15 @@ def live_proc(x):
     return x
 
 
-LS = 20.0                                     # live window start: overlap with the MR falls on Bm/Em chords
-L_END = 17.8
+LS = 32.0 - (12.0 + SHIFT)                    # live window start: overlap with the MR falls on Bm/Em chords (MOV 0:32-0:38)
+L_END = 17.8 + SHIFT
 live = live_proc(live_all[int(LS * SR): int((LS + L_END) * SR)].copy())
 live *= 10 ** (-25.5 / 20) / np.sqrt((live[int(2 * SR):int(10 * SR)] ** 2).mean())
 nl = len(live)
 tl = np.arange(nl) / SR
 env_l = np.clip(tl / 1.6, 0, 1) ** 1.2
-env_l *= np.where(tl < 12.0, 1.0, np.cos(np.clip((tl - 12.0) / (L_END - 12.0), 0, 1) * np.pi / 2) ** 1.4)
+LX = 12.0 + SHIFT
+env_l *= np.where(tl < LX, 1.0, np.cos(np.clip((tl - LX) / (L_END - LX), 0, 1) * np.pi / 2) ** 1.4)
 live *= env_l[:, None]
 mix = mus.copy()
 mix[:nl] += live
@@ -266,6 +268,6 @@ sf.write(OUT, mix.astype(np.float32), SR, subtype="FLOAT")
 corr = np.corrcoef(mix[:, 0], mix[:, 1])[0, 1]
 print(f"{os.path.basename(OUT)}: {meter.integrated_loudness(mix):.1f} LUFS, peak {20*np.log10(np.abs(mix).max()):.2f} dBFS, "
       f"corr {corr:.2f}, hit {v_hit:.2f}, chord {v_chord:.2f}, vB {vB0:.1f}-{vB1:.1f}, vC {vC0:.1f}-{vC1:.1f}")
-json.dump({"beat": beat, "hit": v_hit, "chord": v_chord, "end": END, "outro_lead": 8.5},
+json.dump({"beat": beat, "hit": v_hit, "chord": v_chord, "end": END, "outro_lead": 8.5, "t_start": T_START},
           open(os.path.join(ROOT, "music", "anchors.json"), "w"), indent=1)
 print(f"END {END:.2f} s")
