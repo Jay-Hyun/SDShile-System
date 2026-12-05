@@ -12,8 +12,8 @@ ROOT = None
 
 WHITE = (0.89, 0.925, 0.95)      # BGR warm off-white
 AMBER = (0.36, 0.66, 0.95)
-GRAY = (0.62, 0.64, 0.66)
-DIMW = (0.78, 0.80, 0.82)
+GRAY = (0.72, 0.74, 0.76)
+DIMW = (0.86, 0.88, 0.90)
 
 
 def ease_out(x):
@@ -46,29 +46,30 @@ def font(name, size):
 
 
 STYLES = {
-    "serif_xl": ("NotoSerifKR_300Light.ttf", 66, WHITE, 2),
-    "serif_xl_a": ("NotoSerifKR_400Regular.ttf", 66, AMBER, 2),
-    "serif_xl_g": ("NotoSerifKR_300Light.ttf", 66, GRAY, 2),
-    "serif_l": ("NotoSerifKR_300Light.ttf", 54, WHITE, 1),
-    "serif_l_a": ("NotoSerifKR_400Regular.ttf", 54, AMBER, 1),
-    "serif_m": ("NotoSerifKR_300Light.ttf", 46, WHITE, 1),
-    "serif_m_a": ("NotoSerifKR_400Regular.ttf", 46, AMBER, 1),
-    "num": ("NotoSerifKR_200ExtraLight.ttf", 170, WHITE, 6),
-    "num_m": ("NotoSerifKR_200ExtraLight.ttf", 120, WHITE, 4),
-    "num_m_a": ("NotoSerifKR_300Light.ttf", 120, AMBER, 4),
-    "year": ("NotoSerifKR_200ExtraLight.ttf", 250, WHITE, 24),
-    "sans_s": ("Pretendard-Light.ttf", 29, DIMW, 7),
-    "sans_open": ("Pretendard-Light.ttf", 34, WHITE, 12),
-    "sans_s2": ("Pretendard-Light.ttf", 24, GRAY, 3),
-    "sans_xs": ("Pretendard-Light.ttf", 22, GRAY, 2),
-    "sans_m": ("Pretendard-Light.ttf", 34, DIMW, 2),
-    "sans_mw": ("Pretendard-Regular.ttf", 33, WHITE, 2),
-    "label": ("Pretendard-SemiBold.ttf", 23, AMBER, 9),
-    "title_s": ("Pretendard-Light.ttf", 38, WHITE, 18),
-    "tl_m": ("Pretendard-SemiBold.ttf", 22, AMBER, 2),
-    "tl_e": ("Pretendard-Regular.ttf", 23, WHITE, 0),
-    "tl_eg": ("Pretendard-Light.ttf", 21, GRAY, 0),
-    "tl_ea": ("Pretendard-SemiBold.ttf", 23, AMBER, 0),
+    "serif_xl": ("NotoSerifKR_600SemiBold.ttf", 64, WHITE, 2),
+    "serif_xl_a": ("NotoSerifKR_600SemiBold.ttf", 64, AMBER, 2),
+    "serif_xl_g": ("NotoSerifKR_500Medium.ttf", 64, GRAY, 2),
+    "serif_l": ("NotoSerifKR_600SemiBold.ttf", 56, WHITE, 1),
+    "serif_l_a": ("NotoSerifKR_600SemiBold.ttf", 56, AMBER, 1),
+    "serif_m": ("NotoSerifKR_500Medium.ttf", 48, WHITE, 1),
+    "serif_m_a": ("NotoSerifKR_600SemiBold.ttf", 48, AMBER, 1),
+    "num": ("NotoSerifKR_400Regular.ttf", 170, WHITE, 6),
+    "num_m": ("NotoSerifKR_400Regular.ttf", 120, WHITE, 4),
+    "num_m_a": ("NotoSerifKR_500Medium.ttf", 120, AMBER, 4),
+    "year": ("NotoSerifKR_300Light.ttf", 250, WHITE, 24),
+    "sans_s": ("Pretendard-Medium.ttf", 30, DIMW, 5),
+    "sans_open": ("Pretendard-SemiBold.ttf", 36, WHITE, 10),
+    "sans_s2": ("Pretendard-Medium.ttf", 26, GRAY, 2),
+    "sans_xs": ("Pretendard-Regular.ttf", 23, GRAY, 1),
+    "sans_m": ("Pretendard-Medium.ttf", 36, DIMW, 1),
+    "sans_mw": ("Pretendard-SemiBold.ttf", 34, WHITE, 1),
+    "label": ("Pretendard-Bold.ttf", 25, AMBER, 7),
+    "ref": ("Pretendard-Medium.ttf", 26, GRAY, 2),
+    "title_s": ("Pretendard-Medium.ttf", 40, WHITE, 16),
+    "tl_m": ("Pretendard-Bold.ttf", 23, AMBER, 1),
+    "tl_e": ("Pretendard-Medium.ttf", 24, WHITE, 0),
+    "tl_eg": ("Pretendard-Regular.ttf", 22, GRAY, 0),
+    "tl_ea": ("Pretendard-Bold.ttf", 24, AMBER, 0),
 }
 
 
@@ -123,10 +124,17 @@ class TextBlock:
         self.w, self.h, self.pad = tw, th, pad
         TextBlock.cache[key] = self
 
-    def draw(self, frame, cx, cy, a, dy=0.0, blur=0.0, anchor="center"):
+    def draw(self, frame, cx, cy, a, dy=0.0, blur=0.0, anchor="center", wipe=None):
         if a <= 0.003:
             return
         rgb, al, sh = self.rgb, self.alpha, self.shadow
+        if wipe is not None and wipe < 1.0:
+            edge = max(80.0, self.w * 0.22)
+            pos = wipe * (self.w + edge)
+            xs = np.arange(self.w, dtype=np.float32)
+            m = np.clip((pos - xs) / edge, 0, 1)[None, :]
+            al = al * m
+            sh = sh * m
         if blur > 0.3:
             k = blur
             al = cv2.GaussianBlur(al, (0, 0), k)
@@ -150,8 +158,9 @@ class TextBlock:
 
 class Txt:
     def __init__(self, t0, t1, lines, x=W / 2, y=H / 2, align="center", anchor="center", fin=0.9, fout=0.7,
-                 rise=16, blur=7, spacing=1.55, shadow=0.55, dynamic=None, scrim=0.5):
+                 rise=16, blur=7, spacing=1.55, shadow=0.72, dynamic=None, scrim=0.6, reveal=None):
         self.scrim = scrim
+        self.reveal = reveal
         self.t0, self.t1, self.x, self.y = t0, t1, x, y
         self.lines, self.align, self.anchor = lines, align, anchor
         self.fin, self.fout, self.rise, self.blur = fin, fout, rise, blur
@@ -177,7 +186,12 @@ class Txt:
                 xprof = np.exp(-((xs - self.x) / max(500.0, tb.w * 0.85)) ** 2)
                 m = prof[:, None] * xprof[None, :]
             frame *= (1 - self.scrim * a * m)[..., None]
-        tb.draw(frame, self.x, self.y, a, dy=(1 - p) * self.rise, blur=(1 - p) * self.blur, anchor=self.anchor)
+        if self.reveal == "wipe":
+            wp = ease_io((t - self.t0) / (self.fin * 1.7))
+            tb.draw(frame, self.x, self.y, 1.0 if t < self.t1 - self.fout else a, dy=(1 - p) * 6, anchor=self.anchor,
+                    wipe=wp)
+        else:
+            tb.draw(frame, self.x, self.y, a, dy=(1 - p) * self.rise, blur=(1 - p) * self.blur, anchor=self.anchor)
 
 
 # ------------------------------------------------------------------ image sources
@@ -360,7 +374,7 @@ def ember_intensity(t):
     return 0.0
 
 
-LEAKS = [(25.0, 1.6, 0.18, 1), (44.2, 1.4, 0.14, -1), (95.2, 2.2, 0.32, 1), (137.0, 2.4, 0.22, -1),
+LEAKS = [(25.0, 1.6, 0.18, 1), (44.2, 1.4, 0.14, -1), (95.6, 1.7, 0.42, 1), (137.0, 2.4, 0.22, -1),
          (7.4, 1.4, 0.12, 1)]
 
 
@@ -506,24 +520,24 @@ def build():
     # ---- A: cold open
     C.append(Clip(3.2, 8.3, "video", "vA", fin=0.9, fout=0.6, z=(1.02, 1.08), c0=(0.5, 0.5), speed=0.5))
     C.append(Clip(7.7, 12.25, "photo", "005", fin=0.6, fout=0.18, z=(1.0, 1.13), c0=(0.5, 0.56), c1=(0.5, 0.52)))
-    T.append(Txt(0.9, 3.0, [[("2026. 11. 24   TUE", "sans_open")], [("캠퍼스 · 지역교회 연합예배", "sans_s")]],
-                 y=H / 2, fin=0.9, fout=0.5, spacing=1.9))
-    T.append(Txt(4.2, 7.6, [[("한국공학대학교   ·   경기과학기술대학교   ·   시흥 · 안산 지역교회", "sans_s")]],
-                 y=878, fin=0.8, fout=0.6, rise=8))
-    T.append(Txt(8.6, 12.15, [[("같은 캠퍼스, 모르는 사이.", "serif_l")]], y=H / 2, fin=1.0, fout=0.25))
+    T.append(Txt(0.9, 3.0, [[("2026. 11. 24", "sans_open")], [("캠퍼스 · 지역교회 연합예배", "sans_s")]],
+                 y=H / 2, fin=0.9, fout=0.5, spacing=1.9, scrim=0))
+    T.append(Txt(4.6, 7.6, [[("한국공학대학교  ·  경기과학기술대학교  ·  시흥 · 안산 지역교회", "sans_s")]],
+                 y=872, fin=0.8, fout=0.6, rise=8))
+    T.append(Txt(8.6, 12.15, [[("같은 캠퍼스, 모르는 사이.", "serif_l")]], y=H / 2, fin=1.2, fout=0.25, reveal="wipe"))
     # ---- B
     def counter(t):
         p = ease_out((t - 13.0) / 1.8)
         v = int(round(16000 * p / 10.0)) * 10
         return [[(f"{v:,}", "num")]]
-    T.append(Txt(12.9, 18.55, None, y=430, fin=0.6, fout=0.5, dynamic=counter, rise=0, blur=3))
-    T.append(Txt(14.6, 18.55, [[("한국공학대학교 10,000명   ·   경기과학기술대학교 6,000명", "sans_m")]],
-                 y=560, fin=0.8, fout=0.5, rise=8))
-    T.append(Txt(15.9, 18.55, [[("이 안에, 서로를 모르는 그리스도인들이 있었습니다.", "serif_m")]],
-                 y=680, fin=0.9, fout=0.5))
+    T.append(Txt(12.9, 18.55, None, y=410, fin=0.6, fout=0.5, dynamic=counter, rise=0, blur=3, scrim=0))
+    T.append(Txt(14.4, 18.55, [[("한국공학대학교 10,000명   ·   경기과학기술대학교 6,000명", "sans_m")]],
+                 y=545, fin=0.8, fout=0.5, rise=8, scrim=0))
+    T.append(Txt(15.6, 18.55, [[("같은 하나님을 믿으면서도", "serif_m")], [("서로를 몰랐던 우리가 있었습니다.", "serif_m")]],
+                 y=690, fin=0.9, fout=0.5, scrim=0))
     C.append(Clip(18.8, 22.6, "photo", "pr1", fin=0.9, fout=0.6, z=(1.12, 1.02), c0=(0.52, 0.55)))
     C.append(Clip(22.0, 25.8, "photo", "003", fin=0.6, fout=0.6, z=(1.0, 1.1), c0=(0.45, 0.55), c1=(0.5, 0.5)))
-    T.append(Txt(19.5, 25.0, [[("그날, 예배보다 먼저", "serif_m")], [("기도가 있었습니다.", "serif_m")]],
+    T.append(Txt(19.5, 25.0, [[("그날, 예배보다 먼저", "serif_l")], [("기도가 있었습니다.", "serif_l")]],
                  y=800, fin=1.0, fout=0.7))
     # ---- C: the night (montage)
     C.append(Clip(25.2, 29.0, "photo", "006", fin=0.6, fout=0.6, z=(1.0, 1.1), c0=(0.62, 0.45)))
@@ -535,98 +549,187 @@ def build():
     C.append(Clip(44.4, 48.2, "photo", "027", fin=0.6, fout=0.6, z=(1.0, 1.12), c0=(0.52, 0.6)))
     C.append(Clip(47.6, 51.4, "photo", "024", fin=0.6, fout=0.6, z=(1.45, 1.6), c0=(0.64, 0.6), c1=(0.65, 0.58)))
     C.append(Clip(50.8, 54.6, "photo", "012", fin=0.6, fout=0.6, z=(1.0, 1.1), c0=(0.5, 0.42)))
-    T.append(Txt(25.8, 30.9, [[("학생과 교수, 교직원", "serif_m")], [("그리고 시흥 · 안산의 지역교회가", "serif_m")]],
-                 y=800, fin=1.0, fout=0.7))
+    T.append(Txt(25.8, 30.9, [[("학생과 교수, 교직원, 그리고 지역교회가", "serif_m")], [("처음으로 한자리에 섰습니다.", "serif_m")]],
+                 y=810, fin=1.0, fout=0.7))
     T.append(Txt(31.8, 37.4, [[("교회도, 단체도 달랐지만", "serif_l")]], y=830, fin=1.0, fout=0.7))
-    T.append(Txt(38.3, 43.8, [[("부르는 이름은 같았습니다.", "serif_l")]], y=830, fin=1.0, fout=0.7))
-    T.append(Txt(44.8, 49.8, [[("누군가는 자기 이야기를 꺼냈고,", "serif_m")]], y=840, fin=1.0, fout=0.7))
-    T.append(Txt(50.1, 54.0, [[("누군가는 처음으로, 이 학교를 위해 기도했습니다.", "serif_m")]],
-                 y=840, fin=1.0, fout=0.6))
-    # ---- D: why union (sermon)
+    T.append(Txt(38.3, 43.8, [[("부르는 이름은 ", "serif_l"), ("하나", "serif_l_a"), ("였습니다.", "serif_l")]], y=830, fin=1.0, fout=0.7))
+    T.append(Txt(44.8, 49.8, [[("이 캠퍼스에서 만난 하나님을", "serif_m")], [("한 청년이 고백했을 때", "serif_m")]],
+                 y=810, fin=1.0, fout=0.7))
+    T.append(Txt(50.1, 54.0, [[("그 고백은", "serif_m")], [("우리 모두의 ", "serif_m"), ("기도", "serif_m_a"), ("가 되었습니다.", "serif_m")]],
+                 y=810, fin=1.0, fout=0.6))
+    # ---- D: why we worship / why union (sermon, Hosea 6:1-3)
     C.append(Clip(54.0, 57.8, "photo", "up1", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.56, 0.42)))
     C.append(Clip(57.2, 61.0, "photo", "029", fin=0.6, fout=0.9, z=(1.0, 1.08), c0=(0.5, 0.5), c1=(0.52, 0.54)))
     T.append(Txt(55.0, 60.2, [[("말씀", "label")], [("이호창 목사  ·  생명샘교회", "sans_mw")]],
-                 x=150, y=850, align="left", anchor="left", fin=0.9, fout=0.6, spacing=1.6, scrim=0.65))
-    T.append(Txt(61.1, 66.4, [[("오라 우리가 여호와께로 돌아가자", "serif_xl")], [], [("호세아 6:1", "sans_s")]],
-                 y=H / 2, fin=1.2, fout=0.7, spacing=1.0))
-    T.append(Txt(67.3, 72.9, [[("‘나’", "serif_xl_g"), ("가 아니라, ", "serif_xl"), ("‘우리’", "serif_xl_a")]],
-                 y=H / 2, fin=1.2, fout=0.7))
-    C.append(Clip(73.2, 80.0, "photo", "028", fin=1.0, fout=0.6, z=(1.0, 1.12), c0=(0.55, 0.45), dim=0.82))
-    T.append(Txt(74.0, 79.4, [[("돌아가자는 부르심은", "serif_m")], [("처음부터 함께 가자는 부르심이었습니다.", "serif_m")]],
+                 x=150, y=855, align="left", anchor="left", fin=0.9, fout=0.6, spacing=1.6, scrim=0.85))
+    T.append(Txt(60.9, 66.5, [[("우리는 왜 예배하는가", "label")]], y=345, fin=0.8, fout=0.6, scrim=0))
+    T.append(Txt(61.4, 66.5, [[("돌아가기 위해", "serif_l"), ("    호 6:1", "ref")]], y=470, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(62.5, 66.5, [[("그분 앞에 서기 위해", "serif_l"), ("    호 6:2", "ref")]], y=565, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(63.6, 66.5, [[("힘써 그분을 알기 위해", "serif_l"), ("    호 6:3", "ref")]], y=660, fin=1.0, fout=0.6, reveal="wipe", scrim=0))
+    T.append(Txt(67.3, 72.9, [[("오라 ", "serif_xl"), ("우리가", "serif_xl_a"), (" 여호와께로 돌아가자", "serif_xl")], [],
+                              [("호세아 6:1", "ref")]], y=H / 2, fin=1.3, fout=0.7, spacing=1.0, reveal="wipe", scrim=0))
+    C.append(Clip(73.2, 80.0, "photo", "028", fin=1.0, fout=0.6, z=(1.0, 1.12), c0=(0.55, 0.45), dim=0.78))
+    T.append(Txt(74.0, 79.4, [[("돌아가자는 부르심은", "serif_l")], [("처음부터 ", "serif_l"), ("함께", "serif_l_a"), (" 가자는 부르심이었습니다.", "serif_l")]],
                  y=800, fin=1.0, fout=0.7))
-    C.append(Clip(79.4, 86.4, "photo", "001", fin=0.6, fout=0.6, z=(1.1, 1.0), c0=(0.55, 0.6), dim=0.85))
+    C.append(Clip(79.4, 86.4, "photo", "001", fin=0.6, fout=0.6, z=(1.1, 1.0), c0=(0.55, 0.6), dim=0.82))
     T.append(Txt(80.2, 82.9, [[("그래서 우리는 연합합니다.", "serif_l")]], y=820, fin=0.9, fout=0.5))
-    T.append(Txt(83.1, 86.0, [[("더 커지기 위해서가 아니라,", "serif_m")], [("함께", "serif_m_a"), (" 돌아가기 위해서.", "serif_m")]],
+    T.append(Txt(83.1, 86.0, [[("더 커지기 위해서가 아니라,", "serif_m")], [("함께", "serif_m_a"), (" 그분 앞에 서기 위해서.", "serif_m")]],
                  y=810, fin=0.9, fout=0.6))
     # ---- E: fruit
-    C.append(Clip(86.0, 89.8, "photo", "up9", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.5), dim=0.5))
-    C.append(Clip(89.2, 92.8, "photo", "up8", fin=0.6, fout=0.6, z=(1.06, 1.12), c0=(0.5, 0.5), dim=0.5))
-    T.append(Txt(86.5, 92.3, [[("그날 이후", "label")]], y=370, fin=0.8, fout=0.6))
-    T.append(Txt(87.2, 92.3, [[("4", "num_m"), ("명", "serif_l")]], x=W / 2 - 230, y=505, fin=0.9, fout=0.6))
-    T.append(Txt(87.6, 92.3, [[("CCC 새 등록 학생", "sans_m")]], x=W / 2 - 230, y=610, fin=0.9, fout=0.6, rise=8))
-    T.append(Txt(88.2, 92.3, [[("2", "num_m"), ("명", "serif_l")]], x=W / 2 + 230, y=505, fin=0.9, fout=0.6))
-    T.append(Txt(88.6, 92.3, [[("청년회에 합류한 청년", "sans_m")]], x=W / 2 + 230, y=610, fin=0.9, fout=0.6, rise=8))
-    T.append(Txt(93.0, 95.45, [[("작은 숫자.", "serif_l")], [("그러나 처음 붙은 ", "serif_l"), ("불씨", "serif_l_a"), (".", "serif_l")]],
-                 y=H / 2, fin=0.9, fout=0.3))
+    C.append(Clip(86.0, 89.8, "photo", "up9", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.5), dim=0.45))
+    C.append(Clip(89.2, 92.8, "photo", "up8", fin=0.6, fout=0.6, z=(1.06, 1.12), c0=(0.5, 0.5), dim=0.45))
+    T.append(Txt(86.5, 92.3, [[("그날 이후", "label")]], y=365, fin=0.8, fout=0.6, scrim=0))
+    T.append(Txt(87.2, 92.3, [[("4", "num_m"), ("명", "serif_l")]], x=W / 2 - 240, y=500, fin=0.9, fout=0.6))
+    T.append(Txt(87.6, 92.3, [[("CCC에 새로 등록한 학생", "sans_m")]], x=W / 2 - 240, y=610, fin=0.9, fout=0.6, rise=8))
+    T.append(Txt(88.2, 92.3, [[("2", "num_m"), ("명", "serif_l")]], x=W / 2 + 240, y=500, fin=0.9, fout=0.6))
+    T.append(Txt(88.6, 92.3, [[("청년회에 합류한 청년", "sans_m")]], x=W / 2 + 240, y=610, fin=0.9, fout=0.6, rise=8))
+    T.append(Txt(92.7, 95.45, [[("작은 숫자.", "serif_l")], [("그러나 꺼지지 않을 ", "serif_l"), ("불씨", "serif_l_a"), (".", "serif_l")]],
+                 y=H / 2, fin=0.9, fout=0.3, scrim=0))
     # ---- F: 2027
-    T.append(Txt(95.8, 101.8, [[("2027", "year")]], y=470, fin=1.6, fout=0.8, rise=0, blur=14))
-    T.append(Txt(97.4, 101.8, [[("캠퍼스 사역", "title_s")]], y=640, fin=1.0, fout=0.8))
-    T.append(Txt(98.8, 101.8, [[("“이 땅의 부흥의 시작은 학생들로부터”", "serif_m")]], y=780, fin=1.0, fout=0.8))
-    C.append(Clip(102.0, 108.8, "photo", "010", fin=0.9, fout=0.6, z=(1.22, 1.34), c0=(0.5, 0.7), c1=(0.52, 0.68), dim=0.62))
-    T.append(Txt(102.5, 105.7, [[("흩어진 불씨는 꺼지지만,", "serif_l")]], y=H / 2 - 40, fin=0.9, fout=0.5))
+    T.append(Txt(95.8, 101.8, [[("2027", "year")]], y=460, fin=1.6, fout=0.8, rise=0, blur=14, scrim=0))
+    T.append(Txt(97.4, 101.8, [[("캠퍼스 사역", "title_s")]], y=640, fin=1.0, fout=0.8, scrim=0))
+    T.append(Txt(98.8, 101.8, [[("“이 땅의 부흥의 시작은 학생들로부터”", "serif_m")]], y=775, fin=1.0, fout=0.8, scrim=0))
+    C.append(Clip(102.0, 108.8, "photo", "010", fin=0.9, fout=0.6, z=(1.22, 1.34), c0=(0.5, 0.7), c1=(0.52, 0.68), dim=0.58))
+    T.append(Txt(102.5, 105.7, [[("흩어진 불씨는 꺼지지만,", "serif_l")]], y=H / 2 - 42, fin=0.9, fout=0.5))
     T.append(Txt(103.5, 105.7, [[("모인 불씨는 ", "serif_l"), ("번집니다", "serif_l_a"), (".", "serif_l")]],
                  y=H / 2 + 45, fin=0.9, fout=0.5))
-    T.append(Txt(106.0, 108.3, [[("그렇게 모인 사람들이,", "serif_m")], [("2027년, 청년 선교의 불을 지핍니다.", "serif_m")]],
+    T.append(Txt(106.0, 108.3, [[("모인 우리가,", "serif_m")], [("이 캠퍼스에 청년 선교의 불을 지핍니다.", "serif_m")]],
                  y=H / 2, fin=0.8, fout=0.5))
-    C.append(Clip(108.4, 118.2, "blur", "004", fin=0.6, fout=0.6, z=(1.05, 1.12), c0=(0.5, 0.5), dim=0.33))
-    T.append(Txt(108.6, 117.6, [[("생명샘교회 캠퍼스 사역", "label")], [("연합과 장학, 두 갈래의 길", "serif_m")]],
-                 y=300, fin=0.9, fout=0.6, spacing=1.7))
+    C.append(Clip(108.4, 118.2, "blur", "004", fin=0.6, fout=0.6, z=(1.05, 1.12), c0=(0.5, 0.5), dim=0.3))
+    T.append(Txt(108.6, 117.6, [[("생명샘교회 캠퍼스 사역", "label")], [("함께 예배하는 길, 다음 세대를 세우는 길", "serif_m")]],
+                 y=300, fin=0.9, fout=0.6, spacing=1.7, scrim=0))
     T.append(Txt(110.6, 117.6, [[("TRACK 01", "label")], [("연합사역", "serif_l")], [],
                                 [("캠퍼스와 지역교회가", "sans_m")], [("함께 예배하고, 함께 기도합니다", "sans_m")]],
-                 x=W / 2 - 360, y=640, fin=1.0, fout=0.6, spacing=1.45))
+                 x=W / 2 - 360, y=640, fin=1.0, fout=0.6, spacing=1.45, scrim=0))
     T.append(Txt(111.6, 117.6, [[("TRACK 02", "label")], [("장학사역", "serif_l")], [],
                                 [("생명샘교회 장학위원회가", "sans_m")], [("다음 세대의 배움과 믿음을 세웁니다", "sans_m")]],
-                 x=W / 2 + 360, y=640, fin=1.0, fout=0.6, spacing=1.45))
+                 x=W / 2 + 360, y=640, fin=1.0, fout=0.6, spacing=1.45, scrim=0))
     # 강단교류 — split, photo left
     C.append(Clip(118.0, 124.8, "photo", "029", fin=0.6, fout=0.6, z=(1.0, 1.08), c0=(0.55, 0.52),
                   region=(0, LB, 900, H - 2 * LB), dim=0.92))
     T.append(Txt(118.6, 124.2, [[("01  ·  강단교류", "label")], [("교회는 캠퍼스로,", "serif_l")], [("캠퍼스는 교회로.", "serif_l")]],
-                 x=1010, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6))
+                 x=1010, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
     T.append(Txt(119.6, 124.2, [[("3월 · 9월", "tl_m")], [("CCC 간사  →  생명샘교회 청년 예배", "sans_m")], [],
                                 [("10월", "tl_m")], [("생명샘교회 목사  →  CCC 화요 예배", "sans_m")]],
-                 x=1010, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3))
+                 x=1010, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
     # 교직원 신우회 — split, photo right
     C.append(Clip(124.4, 131.2, "photo", "018", fin=0.6, fout=0.6, z=(1.1, 1.2), c0=(0.66, 0.5), c1=(0.7, 0.48),
                   region=(1020, LB, 900, H - 2 * LB), dim=0.92))
-    T.append(Txt(125.0, 130.6, [[("02  ·  교직원 신우회", "label")], [("학생 곁에,", "serif_l")], [("함께 기도하는 어른들", "serif_l")]],
-                 x=150, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6))
+    T.append(Txt(125.0, 130.6, [[("02  ·  교직원 신우회", "label")], [("학생들 곁에,", "serif_l")], [("먼저 기도하는 어른들이 있도록", "serif_l")]],
+                 x=150, y=430, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.6, scrim=0))
     T.append(Txt(126.0, 130.6, [[("3–4월", "tl_m")], [("신앙의 교수님들과 티타임", "sans_m")], [],
                                 [("12월", "tl_m")], [("교직원 신우회 첫 조찬기도회", "sans_m")]],
-                 x=150, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3))
+                 x=150, y=690, align="left", anchor="left", fin=1.0, fout=0.6, spacing=1.3, scrim=0))
     # annual timeline
-    T.append(Txt(131.0, 137.0, [[("2027 연간 플랜", "label")]], y=300, fin=0.8, fout=0.6))
-    T.append(Txt(132.6, 137.0, [[("작게, 꾸준히, 기도로", "serif_m_a")]], y=790, fin=1.0, fout=0.6))
-    T.append(Txt(133.4, 137.0, [[("연합예배 연 2회  ·  강단교류  ·  지구채플 섬김  ·  교직원 신우회  ·  연중 중보기도", "sans_s2")]],
-                 y=855, fin=1.0, fout=0.6, rise=6))
+    T.append(Txt(131.0, 137.0, [[("2027 연간 플랜", "label")]], y=300, fin=0.8, fout=0.6, scrim=0))
+    T.append(Txt(132.6, 137.0, [[("작게, 꾸준히, 기도로", "serif_m_a")]], y=785, fin=1.0, fout=0.6, scrim=0))
+    T.append(Txt(133.4, 137.0, [[("“번제보다 하나님을 아는 것을 원하노라”  호세아 6:6", "sans_s2")]],
+                 y=855, fin=1.0, fout=0.6, rise=6, scrim=0))
     # ---- G: outro
     C.append(Clip(137.2, 150.0, "dawn", None, fin=1.2, fout=0.9))
     T.append(Txt(138.2, 143.6, [[("우리가 여호와를 알자 힘써 여호와를 알자", "serif_m")],
-                                [("그의 나오심은 ", "serif_m"), ("새벽 빛", "serif_m_a"), (" 같이 어김없나니", "serif_m")],
-                                [], [("호세아 6:3", "sans_s")]],
-                 y=H / 2 - 20, fin=1.4, fout=0.8, spacing=1.35))
-    T.append(Txt(144.3, 149.3, [[("2027, ", "serif_l"), ("함께 지어져 가는", "serif_l_a"), (" 캠퍼스", "serif_l")]],
-                 y=450, fin=1.2, fout=0.8))
-    T.append(Txt(145.3, 149.3, [[("한국공학대학교 · 경기과학기술대학교 CCC   ×   생명샘교회 캠퍼스 사역팀", "sans_s")]],
-                 y=540, fin=1.0, fout=0.8, rise=8))
+                                [("그의 나타나심은 ", "serif_m"), ("새벽 빛", "serif_m_a"), (" 같이 어김없나니", "serif_m")],
+                                [], [("호세아 6:3", "ref")]],
+                 y=H / 2 - 20, fin=1.5, fout=0.8, spacing=1.35, reveal="wipe", scrim=0.35))
+    T.append(Txt(144.3, 149.3, [[("2027, 이 캠퍼스에도", "serif_l")], [("새벽", "serif_l_a"), ("이 옵니다.", "serif_l")]],
+                 y=430, fin=1.4, fout=0.8, reveal="wipe", scrim=0.3))
+    T.append(Txt(145.4, 149.3, [[("한국공학대학교 · 경기과학기술대학교 CCC   ×   생명샘교회 캠퍼스 사역팀", "sans_s")]],
+                 y=580, fin=1.0, fout=0.8, rise=8, scrim=0.3))
     T.append(Txt(146.1, 149.3, [[("함께한 교회와 공동체", "sans_xs")],
                                 [("솔빛교회 · 빛소망교회 · 함께하는신일교회 · 양떼교회 · 군자대현교회 · 안산오륜교회 · 시흥소명학교 · 생명샘교회 · 한국대학생선교회(CCC)", "sans_xs")]],
-                 y=840, fin=1.0, fout=0.8, rise=6, spacing=1.6))
+                 y=850, fin=1.0, fout=0.8, rise=6, spacing=1.6, scrim=0.3))
     return C, T
 
 
 CLIPS, TEXTS = None, None
 EMB = None
 
+
+
+# ------------------------------------------------------------------ cinematic finishing
+def bloom(frame):
+    """Highlight bloom + warm film halation + anamorphic horizontal streaks from small point lights."""
+    q = cv2.resize(frame, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    hl = np.clip((q - 0.74) / 0.26, 0, 1) * q
+    b1 = cv2.GaussianBlur(hl, (0, 0), 2.5)
+    b2 = cv2.GaussianBlur(hl, (0, 0), 9)
+    glow = (b1 * 0.5 + b2 * 0.55) * np.array([0.55, 0.78, 1.0], np.float32)
+    # streak sources: only near-clipped point lights in the ceiling band (keeps screen lyrics/text clean)
+    pk = np.clip((q.min(axis=2) - 0.93) / 0.07, 0, 1)
+    pk = np.clip(pk - cv2.GaussianBlur(pk, (0, 0), 2.0), 0, None)
+    yy = (np.arange(H // 4, dtype=np.float32) / (H // 4))[:, None]
+    pk *= np.clip((0.42 - yy) / 0.12, 0, 1)
+    streak = cv2.GaussianBlur(pk, (0, 0), sigmaX=38, sigmaY=0.6)
+    streak = streak[..., None] * np.array([1.0, 0.8, 0.55], np.float32) * 2.2
+    add = cv2.resize(glow * 0.33 + streak, (W, H), interpolation=cv2.INTER_LINEAR)
+    return frame + add
+
+
+class Dust:
+    """Slow motes floating in the stage light (lit by the image underneath)."""
+    def __init__(self, seed=21, n=150, nb=12):
+        r = np.random.default_rng(seed)
+        self.x0 = r.uniform(0, W, n); self.y0 = r.uniform(0, H, n)
+        self.vx = r.uniform(-7, 9, n); self.vy = r.uniform(-6, 3, n)
+        self.sw = r.uniform(3, 14, n); self.sf = r.uniform(0.05, 0.25, n); self.ph = r.uniform(0, 6.28, n)
+        self.sz = r.uniform(0.6, 2.0, n); self.br = r.uniform(0.25, 0.9, n); self.tw = r.uniform(0.3, 1.2, n)
+        self.bx = r.uniform(0, W, nb); self.by = r.uniform(0, H, nb)
+        self.bvx = r.uniform(-5, 5, nb); self.bvy = r.uniform(-4, 2, nb)
+        self.bs = r.uniform(7, 16, nb); self.bb = r.uniform(0.08, 0.2, nb)
+
+    def render(self, t, inten, frame):
+        if inten <= 0.01:
+            return None
+        lay = np.zeros((H // 2, W // 2), np.float32)
+        bok = np.zeros((H // 2, W // 2), np.float32)
+        xs = (self.x0 + self.vx * t + self.sw * np.sin(self.sf * 6.28 * t + self.ph)) % W
+        ys = (self.y0 + self.vy * t + self.sw * 0.6 * np.cos(self.sf * 5.0 * t + self.ph)) % H
+        bs = self.br * (0.6 + 0.4 * np.sin(self.tw * 6.28 * t + self.ph))
+        for x, y, sz, b in zip(xs, ys, self.sz, bs):
+            cv2.circle(lay, (int(x * 4), int(y * 4)), max(1, int(sz * 4)), float(b), -1, cv2.LINE_AA, shift=3)
+        bxs = (self.bx + self.bvx * t) % W
+        bys = (self.by + self.bvy * t) % H
+        for x, y, sz, b in zip(bxs, bys, self.bs, self.bb):
+            cv2.circle(bok, (int(x * 4), int(y * 4)), int(sz * 4), float(b), -1, cv2.LINE_AA, shift=3)
+        d = cv2.GaussianBlur(lay, (0, 0), 0.9) + cv2.GaussianBlur(bok, (0, 0), 3.5)
+        lum = cv2.resize(frame.mean(axis=2), (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+        lum = cv2.GaussianBlur(lum, (0, 0), 12)
+        d = d * (0.12 + 1.1 * lum)
+        return cv2.resize(d, (W, H), interpolation=cv2.INTER_LINEAR) * inten
+
+
+def dust_intensity(t):
+    pts = [(3.0, 0), (4.0, 0.6), (12.0, 0.6), (12.3, 0), (18.6, 0), (19.6, 0.6), (60.2, 0.6), (61.0, 0),
+           (73.0, 0), (74.0, 0.55), (92.6, 0.55), (93.2, 0), (101.8, 0), (102.6, 0.35), (108.6, 0.35),
+           (109.2, 0), (117.8, 0), (118.6, 0.3), (131.0, 0.3), (131.6, 0)]
+    if t <= pts[0][0] or t >= pts[-1][0]:
+        return 0.0
+    for (a, va), (b, vb) in zip(pts, pts[1:]):
+        if a <= t <= b:
+            return va + (vb - va) * ease_io((t - a) / (b - a))
+    return 0.0
+
+
+def chroma_ab(frame):
+    out = frame.copy()
+    for ch, s in ((2, 1.0016), (0, 0.9984)):
+        M = np.float32([[s, 0, (1 - s) * W / 2], [0, s, (1 - s) * H / 2]])
+        out[..., ch] = cv2.warpAffine(frame[..., ch], M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return out
+
+
+def bar_height(t, t_new):
+    h = LB
+    if t < 3.1:
+        h = H // 2
+    elif t < 4.8:
+        h = LB + (H / 2 - LB) * (1 - ease_io((t - 3.1) / 1.7))
+    if t_new > 148.8:
+        h = max(h, LB + (H / 2 - LB) * ease_io((t_new - 148.8) / 1.15))
+    return int(round(h))
+
+
+DUST = None
 
 WARP_OLD = [0.0, 12.4, 60.4, 95.6, 137.2, 144.3, 150.0]
 WARP_NEW = list(WARP_OLD)
@@ -660,15 +763,21 @@ def render_frame(fi):
         w = ease_io(w)
         frame = frame * (1 - w) + im * w
     g_tracks(frame, t)
+    frame = bloom(frame)
     lk = leak_layer(t)
     if lk is not None:
         frame = 1 - (1 - np.clip(frame, 0, 1)) * (1 - lk)
     e = EMB.render(t, ember_intensity(t))
     if e is not None:
         frame += e[..., None] * np.array([0.30, 0.62, 1.0], np.float32) * 0.55
+    dd = DUST.render(t, dust_intensity(t), frame)
+    if dd is not None:
+        frame += dd[..., None] * np.array([0.80, 0.90, 1.0], np.float32)
     frame *= vignette()
-    frame[:LB] = 0
-    frame[H - LB:] = 0
+    frame = chroma_ab(frame)
+    bh = bar_height(t, t_new)
+    frame[:bh] = 0
+    frame[H - bh:] = 0
     for tx in TEXTS:
         tx.draw(frame, t)
     g_timeline(frame, t)
@@ -683,8 +792,9 @@ def render_frame(fi):
 
 
 def init(root):
-    global ROOT, CLIPS, TEXTS, EMB
+    global ROOT, CLIPS, TEXTS, EMB, DUST
     ROOT = root
+    DUST = Dust()
     load_warp(root)
     CLIPS, TEXTS = build()
     EMB = Embers()
