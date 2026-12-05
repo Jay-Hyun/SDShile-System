@@ -67,6 +67,7 @@ STYLES = {
     "src": ("Pretendard-Medium.ttf", 27, (0.80, 0.82, 0.85), 1),
     "label_l": ("Pretendard-Bold.ttf", 40, AMBER, 6),
     "title_kr": ("Pretendard-SemiBold.ttf", 40, AMBER, 8),
+    "title_s2": ("Pretendard-Medium.ttf", 52, WHITE, 8),
     "title_en": ("Pretendard-Bold.ttf", 104, WHITE, 12),
     "title_on": ("NotoSerifKR_500Medium.ttf", 54, AMBER, 3),
     "title_date": ("Pretendard-SemiBold.ttf", 54, WHITE, 3),
@@ -648,7 +649,7 @@ def build():
                  y=H / 2, fin=0.9, fout=0.3, scrim=0))
     # ---- F: 2027
     T.append(Txt(95.8, 100.9, [[("2027", "year")]], y=460, fin=1.6, fout=0.7, rise=0, blur=14, scrim=0))
-    T.append(Txt(97.0, 100.9, [[("캠퍼스 사역", "title_s")]], y=650, fin=1.0, fout=0.7, scrim=0))
+    T.append(Txt(97.0, 100.9, [[("생명샘교회 캠퍼스사역팀", "title_s2")]], y=650, fin=1.0, fout=0.7, scrim=0))
     T.append(Txt(98.0, 100.9, [[("“이 땅의 부흥의 시작은 학생들로부터”", "serif_m")]], y=795, fin=1.0, fout=0.7, scrim=0))
     C.append(Clip(100.8, 110.4, "photo", "010", fin=0.9, fout=0.6, z=(1.22, 1.36), c0=(0.5, 0.7), c1=(0.52, 0.68), dim=0.55))
     T.append(Txt(101.3, 105.9, [[("흩어진 불씨는 꺼지지만,", "serif_l")]], y=H / 2 - 42, fin=0.9, fout=0.6))
